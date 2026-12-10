@@ -1,0 +1,3 @@
+seed 0: rms innovation |r| = 0.0792 (noise std 0.05)   rms(K r) = 0.2524   rms(dxh/dt - A xh - B u) = 0.2571   ratio = 0.982   |K| rms = 0.747
+seed 1: rms innovation |r| = 0.0683 (noise std 0.05)   rms(K r) = 0.1520   rms(dxh/dt - A xh - B u) = 0.1557   ratio = 0.976   |K| rms = 0.649
+seed 2: rms innovation |r| = 0.0948 (noise std 0.05)   rms(K r) = 0.3340   rms(dxh/dt - A xh - B u) = 0.3408   ratio = 0.980   |K| rms = 1.000

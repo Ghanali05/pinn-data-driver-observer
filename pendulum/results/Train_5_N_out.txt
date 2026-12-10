@@ -1,0 +1,12 @@
+[System5] pendulum: gamma*=14.8907 tau*=1.083 lambda_min(P*)=1.000 gamma_L2=7.4454  L*=[16.7  39.99]  (L0=[12.5  35.75])
+[System5] warm start (P0,L0): lambda_max(M) = +211.623
+[1000] tot=689420.750 res=9.7114 margin=+58.439
+[2000] tot=76663.422 res=123.8793 margin=+18.991
+[3000] tot=6903.662 res=254.0893 margin=+4.564
+[4000] tot=2084.058 res=57.6661 margin=+3.031
+[5000] tot=1878.268 res=3.1939 margin=+2.961
+[6000] tot=1855.987 res=2.0445 margin=+2.944
+time 51s  margin -0.0993  L mean [10.4  24.94]  tau 1.083  gamma_L2 9.679
+max |weight difference| to net5_gf1.3_0.pt (the network used in the tables): 0.00e+00
+RMSE x2: NN1 0.2547   deployed observer 0.0619
+saved training_Model5_Pendulum_V2.png

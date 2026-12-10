@@ -1,0 +1,21 @@
+UNSEEN trajectories, noise 0.05, 20 trajectories, three networks per variant (classical rows identical)
+method                        RMSE x1  RMSE x2  |e2| 0-2s    2-8s     >8s   std of RMSE x2 over nets
+classical L0                   0.0393   0.1458      0.326   0.009   0.008   0.0000
+classical L* (SDP, R=PL)       0.0374   0.1443      0.329   0.010   0.009   0.0000
+NN2 outputs R                  0.0335   0.1450      0.324   0.012   0.011   0.0000
+NN2 outputs L                  0.0335   0.1450      0.325   0.012   0.011   0.0000
+
+CERTIFICATES of the constant gains (gamma* = 2.349, sigma = 2); margins at (P, P L-bar) with the network's own P
+gain                                     L-bar           eig P     rob     dec  decay  H_inf min gamma
+classical L0                       [6.5  7.75]   [0.17  8.502]   5.537  -1.000   3.00  1.552     2.423
+classical L* (SDP, R=PL)           [7.37 8.31]   [0.17  2.393]  -0.000  -0.000   2.36  1.511     2.349
+NN2 outputs R s0                 [10.02 12.35]   [0.107 2.387]  -0.091  -0.090   2.21  1.586     2.448
+NN2 outputs R s1                 [ 9.99 12.3 ]   [0.108 2.385]  -0.090  -0.089   2.21  1.585     2.446
+NN2 outputs R s2                 [10.01 12.33]   [0.107 2.385]  -0.090  -0.089   2.21  1.586     2.447
+NN2 outputs L s0                 [10.02 12.35]   [0.107 2.386]  -0.091  -0.090   2.21  1.586     2.448
+NN2 outputs L s1                 [ 9.99 12.3 ]   [0.107 2.386]  -0.090  -0.089   2.21  1.585     2.446
+NN2 outputs L s2                 [ 9.98 12.29]   [0.107 2.386]  -0.090  -0.089   2.21  1.585     2.446
+
+Variation of the learned gain: max std over t at r=0 / max std over r in [-0.3,0.3] at t=10
+  NN2 outputs R: (0.0004, 0.0000), (0.0004, 0.0002), (0.0006, 0.0000)
+  NN2 outputs L: (0.0009, 0.0001), (0.0006, 0.0001), (0.0010, 0.0001)

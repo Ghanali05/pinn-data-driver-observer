@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.npz
+*.log
+check_out/
+.DS_Store
+.ipynb_checkpoints/

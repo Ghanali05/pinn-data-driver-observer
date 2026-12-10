@@ -1,0 +1,8 @@
+method                                        gamma  RMSE x1  RMSE x2  |e2| 0-2s    2-8s     >8s
+constant L* (SDP)                                     0.0374   0.1443      0.329   0.010   0.009
+Kalman filter, time-varying                           0.0054   0.0474      0.058   0.003   0.002
+certified TV gain, sigma_early = 2 (t<1 s)     2.35   0.0663   0.1294      0.322   0.010   0.009
+certified TV gain, sigma_early = 3 (t<1 s)     2.73   0.0709   0.1308      0.309   0.013   0.012
+certified TV gain, sigma_early = 4 (t<1 s)     4.67   0.0565   0.1239      0.248   0.024   0.024
+certified TV gain, sigma_early = 6 (t<1 s)     9.92   0.0434   0.1191      0.217   0.026   0.023
+certified TV gain, sigma_early = 8 (t<1 s)    16.00   0.0387   0.1302      0.230   0.027   0.024

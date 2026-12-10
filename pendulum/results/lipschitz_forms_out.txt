@@ -1,0 +1,8 @@
+[System5] pendulum: gamma*=14.8907 tau*=1.083 lambda_min(P*)=1.000 gamma_L2=7.4454  L*=[16.7  39.99]  (L0=[12.5  35.75])
+[System5] warm start (P0,L0): lambda_max(M) = +211.623
+   ell    full Lipschitz (df in R^2)      H kept, weight l^2 I    structured (paper)
+  1.00                    infeasible            gamma* = 11.59         gamma* = 7.80
+  2.00                    infeasible            gamma* = 17.53         gamma* = 8.74
+  3.00                    infeasible            gamma* = 24.57         gamma* = 9.63
+  5.00                    infeasible            gamma* = 41.47        gamma* = 11.30
+  9.81                    infeasible            gamma* = 94.24        gamma* = 14.89

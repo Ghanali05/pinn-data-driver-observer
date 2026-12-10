@@ -1,0 +1,224 @@
+\section{Preliminaries and Problem Formulation}
+\label{sec:prelim}
+
+\subsection{Plant and Assumptions}
+We consider the linear time-invariant (LTI) plant
+\begin{align}
+\dot{x}(t) &= A x(t) + B u(t), \label{eq:plant}\\
+y(t) &= C x(t) + D_w w(t), \label{eq:output}
+\end{align}
+with state $x\in\R^{n}$, known input $u\in\R^{n_u}$, measured output $y\in\R^{p}$, and measurement noise $w\in\R^{p_w}$. The matrices $A$, $B$, $C$, and $D_w$ are known. Throughout, $\norm{\cdot}$ is the Euclidean norm, $M\preceq 0$ means that the symmetric matrix $M$ is negative semidefinite, and $\lambda_j(M)$ denotes the $j$-th eigenvalue of a symmetric matrix $M$.
+
+\begin{assumption}\label{as:obs}
+The pair $(A,C)$ is observable.
+\end{assumption}
+\begin{assumption}\label{as:known}
+The matrices $A$, $B$, $C$, $D_w$ and the input signal $u(t)$ are known, and $u$ is piecewise continuous.
+\end{assumption}
+\begin{assumption}\label{as:noise}
+Over the finite horizon $[0,t_{\mathrm{end}}]$ considered, the realised noise $w$ has finite energy, $\int_0^{t_{\mathrm{end}}}\norm{w(t)}^2\,dt<\infty$.
+\end{assumption}
+
+\begin{remark}
+Observability (Assumption~\ref{as:obs}) is what allows the eigenvalues of $A-LC$ to be placed arbitrarily \cite{luenberger1966} and makes the LMIs of Section~\ref{sec:method} feasible for a prescribed decay rate. Controllability of $(A,B)$ is not needed for the observer itself. It matters only if the estimate is later used in a state-feedback loop.
+\end{remark}
+
+\subsection{Classical Observer and Error Dynamics}
+The classical Luenberger observer \cite{luenberger1966} is
+\begin{equation}
+\dot{\hat{x}}(t) = A\hat{x}(t) + B u(t) + L\bigl(y(t) - C\hat{x}(t)\bigr), \qquad \hat{x}(0)=\hat{x}_0, \label{eq:luenberger}
+\end{equation}
+with a constant gain $L\in\R^{n\times p}$. The innovation is $r(t)=y(t)-C\hat{x}(t)$. With the estimation error $e=x-\hat{x}$, subtracting \eqref{eq:luenberger} from \eqref{eq:plant} and using \eqref{eq:output} gives
+\begin{equation}
+\dot{e}(t) = (A-LC)\,e(t) - L D_w\, w(t). \label{eq:classical_err}
+\end{equation}
+If $A-LC$ is Hurwitz, the noise-free error decays exponentially, and the noise enters through $-LD_w$. A larger $L$ speeds up convergence but amplifies the noise, so the choice of $L$ is a trade-off between speed and noise attenuation. LMIs turn both requirements into convex conditions on $L$ \cite{boyd1994,chilali1996}, which Section~\ref{sec:method} uses.
+
+\subsection{Problem Formulation}
+The classical gain is computed offline from the model. The objective here is to obtain the gain from recorded measurements while retaining the guarantees of the classical design.
+\begin{problem}\label{prob:main}
+Let the plant \eqref{eq:plant}--\eqref{eq:output} satisfy Assumptions~\ref{as:obs}--\ref{as:noise}. Given a decay rate $\sigma>0$, an arbitrary initial guess $\hat{x}_0$, and recorded data $\mathcal{D}=\{(t_i,u(t_i),y(t_i))\}_{i=1}^{N}$ on $[0,t_{\mathrm{end}}]$ without any measurement of $x$, find a state estimate $\hat{x}(\cdot)$, a gain $L$, and a matrix $P\succ0$ such that
+\begin{enumerate}
+\item[(a)] the estimate follows the observer dynamics, that is, the residual $\varepsilon$ defined in \eqref{eq:residual} below is small on $\mathcal{D}$;
+\item[(b)] the error converges at rate $\sigma$ in the absence of noise and residual; and
+\item[(c)] the $\Ltwo$ gain from the measurement noise and the residual to the estimation error is bounded by a constant $\gamma$ that is computed, not assumed.
+\end{enumerate}
+\end{problem}
+
+\section{Physics-Informed Neural Observer}
+\label{sec:method}
+
+\subsection{Architecture}
+The observer uses two neural networks and one structured matrix, shown in Fig.~\ref{fig:block}.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_block_reference}
+\caption{Training graph of the proposed observer. Only $(t_i,u_i,y_i)$ enter the loss; the true state does not. Dashed blocks are computed offline or after training.}
+\label{fig:block}
+\end{figure}
+
+\emph{State network (NN1).} A feed-forward network $\mathcal{N}_x$ with tanh activations maps the time and an identifier of the initial guess to the state estimate,
+\begin{equation}
+\hat{x}(t) = \mathcal{N}_x\bigl(t,\hat{x}_0;\theta_x\bigr). \label{eq:nn1}
+\end{equation}
+Conditioning on $\hat{x}_0$ lets one network represent a family of trajectories. NN1 never receives $y$ as an input. The derivative $\dot{\hat{x}}$ is obtained by automatic differentiation, as in physics-informed neural networks \cite{raissi2019}.
+
+\emph{Gain network (NN2) and Lyapunov matrix.} A second network outputs a matrix $R\in\R^{n\times p}$ from the time and the innovation,
+\begin{equation}
+R(t,r) = R_0 + \mathcal{N}_R\bigl(t,r;\theta_R\bigr), \label{eq:nn2}
+\end{equation}
+where the last layer of $\mathcal{N}_R$ is initialised to zero, so that training starts from the warm start $R_0=P_0L_0$. Here $L_0$ is a pole-placement gain and $P_0\succ0$ solves $(A-L_0C+\sigma I)^{\top}P_0+P_0(A-L_0C+\sigma I)=-I$. The Lyapunov matrix is parametrised by a trainable lower-triangular matrix $\hat{P}$,
+\begin{equation}
+P = \hat{P}\hat{P}^{\top} + \epsilon_P I \succ 0, \label{eq:P}
+\end{equation}
+and the learned gain is derived as
+\begin{equation}
+L_\theta(t,r) = P^{-1}R(t,r), \label{eq:L}
+\end{equation}
+Here $P$ and $R$, and therefore $L_\theta$, depend on the trainable parameters $\theta=(\theta_x,\theta_R,\hat{P})$.
+
+\subsection{Observer Dynamics and Error Dynamics of the PINN}
+Define the residual of the observer dynamics for the network output,
+\begin{equation}
+\varepsilon(t) := \dot{\hat{x}}(t) - A\hat{x}(t) - Bu(t) - L_\theta(t,r(t))\,r(t), \qquad r(t)=y(t)-C\hat{x}(t). \label{eq:residual}
+\end{equation}
+The network estimate therefore satisfies the perturbed observer dynamics
+\begin{equation}
+\dot{\hat{x}} = A\hat{x} + Bu + L_\theta(t,r)\,r + \varepsilon. \label{eq:pinn_obs}
+\end{equation}
+Subtracting \eqref{eq:pinn_obs} from \eqref{eq:plant}, with $r=Ce+D_w w$, gives the error dynamics
+\begin{equation}
+\dot{e} = \bigl(A-L_\theta(t,r)C\bigr)e - L_\theta(t,r)D_w\,w - \varepsilon. \label{eq:pinn_err}
+\end{equation}
+Equation \eqref{eq:pinn_err} is exact for any network output. It differs from \eqref{eq:classical_err} only by the time-varying gain and by the residual $\varepsilon$, which acts as an additional input. If $\varepsilon\equiv0$ and $L$ is constant, \eqref{eq:pinn_err} reduces to the classical error dynamics.
+
+\subsection{Stability Certificates}
+Let $\sigma>0$ and $\gamma>0$. For $P\succ0$ and $R\in\R^{n\times p}$ define
+\begin{align}
+\Mdec(P,R,\sigma) &:= A^{\top}P + PA - C^{\top}R^{\top} - RC + 2\sigma P, \label{eq:Mdec}\\
+\Mrob(P,R,\gamma) &:= \begin{bmatrix}
+A^{\top}P + PA - C^{\top}R^{\top} - RC + I & -RD_w & -P\\
+-D_w^{\top}R^{\top} & -\gamma^{2}I_{p_w} & 0\\
+-P & 0 & -\gamma^{2}I_n
+\end{bmatrix}. \label{eq:Mrob}
+\end{align}
+
+\begin{lemma}[Decay rate]\label{lem:decay}
+Let $P\succ0$ and $L_\theta=P^{-1}R$. If $\Mdec(P,R,\sigma)\preceq0$, then for $w\equiv0$ and $\varepsilon\equiv0$ the error of \eqref{eq:pinn_err} satisfies
+\begin{equation}
+\norm{e(t)} \le \sqrt{\lambda_{\max}(P)/\lambda_{\min}(P)}\;e^{-\sigma t}\norm{e(0)}.
+\end{equation}
+\end{lemma}
+\begin{IEEEproof}
+Let $V=e^{\top}Pe$. Since $PL=R$, $\dot{V}=e^{\top}\bigl(A^{\top}P+PA-C^{\top}R^{\top}-RC\bigr)e\le-2\sigma V$. Hence $V(t)\le e^{-2\sigma t}V(0)$, and the bound follows from $\lambda_{\min}(P)\norm{e}^2\le V\le\lambda_{\max}(P)\norm{e}^2$.
+\end{IEEEproof}
+
+\begin{lemma}[Bounded-real gain]\label{lem:rob}
+Let $P\succ0$ and $L_\theta=P^{-1}R$. If $\Mrob(P,R,\gamma)\preceq0$, then along every solution of \eqref{eq:pinn_err} on $[0,t_{\mathrm{end}}]$,
+\begin{equation}
+\int_0^{t_{\mathrm{end}}}\norm{e}^2dt \le e(0)^{\top}Pe(0) + \gamma^{2}\Bigl(\int_0^{t_{\mathrm{end}}}\norm{w}^2dt+\int_0^{t_{\mathrm{end}}}\norm{\varepsilon}^2dt\Bigr).
+\end{equation}
+\end{lemma}
+\begin{IEEEproof}
+With $V=e^{\top}Pe$ and $PL=R$, \eqref{eq:pinn_err} gives
+$\dot V=e^{\top}(A^{\top}P+PA-C^{\top}R^{\top}-RC)e-2e^{\top}RD_ww-2e^{\top}P\varepsilon$.
+Let $M_{11}$ be the upper-left block of $\Mrob$. By the Schur complement, $\Mrob\preceq0$ is equivalent to
+$M_{11}+\gamma^{-2}\bigl(RD_wD_w^{\top}R^{\top}+P^2\bigr)\preceq0$.
+Using $2a^{\top}b\le\gamma^{-2}\norm{a}^2+\gamma^{2}\norm{b}^2$ for the two cross terms of $\dot V$ gives
+$\dot V+\norm{e}^2-\gamma^2\norm{w}^2-\gamma^2\norm{\varepsilon}^2\le e^{\top}\bigl(M_{11}+\gamma^{-2}(RD_wD_w^{\top}R^{\top}+P^2)\bigr)e\le0$.
+Integrating over $[0,t_{\mathrm{end}}]$ and using $V(T)\ge0$ yields the claim.
+\end{IEEEproof}
+
+\begin{remark}\label{rem:split}
+The two certificates share $(P,R)$ but are kept as separate inequalities. Folding the term $2\sigma P$ into the first block of $\Mrob$ makes the problem ill-posed, because $\gamma$ can then be reduced by shrinking $P$ while $L$ grows without bound. This failure was observed in our tests, which is why the decay-rate condition is enforced as a separate inequality.
+\end{remark}
+
+\begin{remark}\label{rem:linear}
+Both $\Mdec$ and $\Mrob$ are linear in $(P,R,\gamma^2)$ because of the substitution $R=PL$ \cite{boyd1994}. Consequently, if several gains $L_k=P^{-1}R_k$ satisfy both LMIs with a common $P$, every convex combination of the $R_k$ does as well.
+\end{remark}
+
+\begin{remark}\label{rem:sampled}
+For a time-varying gain $L_\theta(t,r)$, Lemmas~\ref{lem:decay} and~\ref{lem:rob} require the LMIs at every $(t,r)$ visited by the trajectory. Training enforces them at the collocation points, which is a sampled check. For a constant deployed gain, the check is a single exact eigenvalue test.
+\end{remark}
+
+\subsection{Offline Computation of the Gain Bound}
+Instead of fixing $\gamma$ manually, it is computed by the semidefinite program
+\begin{equation}
+\gamma^{\star 2}=\min_{P,R,\gamma^{2}}\ \gamma^{2}\quad\text{s.t.}\quad \Mrob(P,R,\gamma)\preceq0,\ \ \Mdec(P,R,\sigma)\preceq0,\ \ P\succeq p_{\mathrm{floor}}I, \label{eq:sdp}
+\end{equation}
+with $p_{\mathrm{floor}}=\lambda_{\min}(P_0)$. The floor $p_{\mathrm{floor}}$ fixes the scale of $P$, since $\gamma$ is only meaningful once this scale is chosen: without it, $\gamma$ can be made small at the price of an unrealistically large gain. The optimiser also returns $(P^\star,R^\star,L^\star=P^{\star-1}R^\star)$. Training uses $\gamma=\gamma^{\star}$ (variable \texttt{GAMMA} in the code).
+
+\subsection{Loss Function}
+The parameters $\theta=(\theta_x,\theta_R,\hat{P})$ are trained on a set of $N_c$ collocation times $\{t_i\}$ with the measured outputs $y_i=y(t_i)$ and inputs $u_i=u(t_i)$, and on $N_d$ measurement samples $(t_j,y_j)$. Let $r_i=y_i-C\hat{x}(t_i)$ and $R_i=R(t_i,r_i)$.
+
+\emph{Residual term.} It enforces the observer dynamics \eqref{eq:pinn_obs} with the measured output:
+\begin{equation}
+\Lres=\frac{1}{N_c}\sum_{i=1}^{N_c}\norm{\dot{\hat{x}}(t_i)-A\hat{x}(t_i)-Bu_i-L_i r_i}^2,\qquad L_i=L_\theta(t_i,r_i)=P^{-1}R_i. \label{eq:Lres}
+\end{equation}
+The measurements $y_i$, and hence the noise, enter the training through this term and through the data term below.
+
+\emph{Data term.} It asks the output of the estimate to follow the measured output at the $N_d$ sample times,
+\begin{equation}
+\Ldata=\frac{1}{N_d}\sum_{j=1}^{N_d}\norm{y_j-C\hat{x}(t_j)}^2. \label{eq:Ldat}
+\end{equation}
+It uses the measured output only, never the state.
+
+\emph{Certificate terms.} For a symmetric matrix $M$ and a margin $\delta>0$, let $h_\delta(M)=\sum_j\bigl[\max\{0,\lambda_j(M)+\delta\}\bigr]^2$. The two LMIs are penalised at every collocation point,
+\begin{align}
+\Lrob &= \frac{1}{N_c}\sum_{i}h_\delta\bigl(\Mrob(P,R_i,\gamma)\bigr)+\max_{i}h_\delta\bigl(\Mrob(P,R_i,\gamma)\bigr), \label{eq:Lrob}\\
+\Ldec &= \frac{1}{N_c}\sum_{i}h_\delta\bigl(\Mdec(P,R_i,\sigma)\bigr)+\max_{i}h_\delta\bigl(\Mdec(P,R_i,\sigma)\bigr). \label{eq:Ldec}
+\end{align}
+The maximum term pushes the worst collocation point towards feasibility, and $\delta$ asks for a strictly negative margin.
+
+The total loss is
+\begin{equation}
+\mathcal{L}(\theta)=w_{\mathrm{rob}}\Lrob+w_{\mathrm{dec}}\Ldec+w_{\mathrm{res}}\Lres+w_{\mathrm{data}}\Ldata. \label{eq:Ltotal}
+\end{equation}
+The four terms play different roles. $\Lres$ ties the estimate to the observer dynamics, driven by the measured output. $\Ldata$ ties the output of the estimate to the measurements. $\Ldec$ and $\Lrob$ shape $(P,R)$ so that the speed and noise-attenuation conditions hold. The true state $x$ never appears in \eqref{eq:Ltotal}.
+
+\subsection{Verification and Deployment}
+After training, the learned gain is replaced by a single constant gain, the time average of the gain at zero innovation,
+\begin{equation}
+\bar{L}=\frac{1}{N_g}\sum_{k=1}^{N_g}L_\theta(t_k,0),\qquad \bar{R}=P\bar{L}, \label{eq:Lbar}
+\end{equation}
+over a uniform grid $\{t_k\}\subset[0,t_{\mathrm{end}}]$. The certificates are then checked exactly on this constant gain: $\lambda_{\max}\bigl(\Mrob(P,\bar{R},\gamma^{\star})\bigr)\le0$ and $\lambda_{\max}\bigl(\Mdec(P,\bar{R},\sigma)\bigr)\le0$. The deployed estimate is obtained by integrating the observer \eqref{eq:luenberger} with $\bar{L}$, so that $\varepsilon\equiv0$ and Lemmas~\ref{lem:decay} and~\ref{lem:rob} hold exactly for the verified gain.
+
+\input{algorithm}
+
+\subsection{Notation and Implementation}
+Table~\ref{tab:notation} lists the symbols of this section next to the names used in the accompanying Python code.
+
+\begin{table}[t]
+\centering
+\caption{Symbols and their counterparts in the code.}
+\label{tab:notation}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.30\linewidth}p{0.30\linewidth}p{0.34\linewidth}}
+\hline
+Symbol & Code & Meaning\\
+\hline
+$n,\,p,\,n_u,\,p_w$ & \texttt{n, p, n\_u, p\_w} & dimensions of $x,\,y,\,u,\,w$\\
+$A,B,C,D_w$ & \texttt{A, B, C, D\_w} & plant matrices\\
+$t_{\mathrm{end}}$ & \texttt{t\_end} & length of the time window\\
+$\sigma$ & \texttt{SIGMA} & decay-rate target\\
+$\gamma^{\star}$ & \texttt{GAMMA} & SDP-optimal gain bound\\
+$L_0,\,P_0,\,R_0$ & \texttt{L0, P0, R0} & warm start, $R_0=P_0L_0$\\
+$p_{\mathrm{floor}}$ & \texttt{floor} & $\lambda_{\min}(P_0)$ in the SDP\\
+$\hat{x}(t)$ & \texttt{net.x\_hat(t, x0id)} & NN1 output; \texttt{x0id} equals $\hat{x}_0$\\
+$r$ & \texttt{r} & innovation $y-C\hat{x}$\\
+$R(t,r)$ & \texttt{net.R(t, r)} & NN2 output\\
+$P,\,\hat{P},\,\epsilon_P$ & \texttt{net.P(), chol\_raw, eps} & Lyapunov matrix, its factor, its floor\\
+$L_\theta(t,r)$ & \texttt{net.L(t, r)} & learned gain $P^{-1}R$\\
+$M_{\mathrm{rob}}$ & \texttt{lmi\_matrix\_robust} & matrix \eqref{eq:Mrob}\\
+$M_{\mathrm{dec}}$ & \texttt{lmi\_matrix\_decay} & matrix \eqref{eq:Mdec}\\
+$\mathcal{L}_{\mathrm{rob}},\,\mathcal{L}_{\mathrm{dec}}$ & \texttt{L\_robust, L\_decay} & certificate losses\\
+$\mathcal{L}_{\mathrm{res}},\,\mathcal{L}_{\mathrm{data}}$ & \texttt{L\_res, L\_data} & residual loss, data loss\\
+$w_{\mathrm{rob}},w_{\mathrm{dec}},w_{\mathrm{res}},w_{\mathrm{data}}$ & \texttt{w\_robust, w\_decay, w\_res, w\_data} & loss weights\\
+$\delta$ & \texttt{delta} & eigenvalue margin\\
+$N_c,\,N_d$ & \texttt{NC, t\_dat} & collocation points, measurement samples\\
+$N_{\mathrm{ep}},\,N_{\mathrm{lbfgs}}$ & \texttt{epochs, lbfgs} & Adam epochs, L-BFGS iterations\\
+$\bar{L},\,N_g$ & \texttt{Lc}, grid size & deployed constant gain \eqref{eq:Lbar}, grid points\\
+\hline
+\end{tabular}
+\end{table}

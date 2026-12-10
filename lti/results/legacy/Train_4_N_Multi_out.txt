@@ -1,0 +1,67 @@
+[System3] computed GAMMA = 2.3487  (SDP-optimal at P0's own scale, floor=0.1700)
+[System3] SDP's own optimal L* = [7.3684 8.3115]  (compare classical L0 = [6.5  7.75])
+[System3] warm-start (P0,L0) worst eig: robustness=+5.5368  decay=-1.0000  (P0,L0 is a warm start, not the SDP's own optimum -- training is expected to move P,R toward something at least as good)
+==============================================================
+TRAINING -- MODEL 4, MULTI-TRAJECTORY (K=6)
+==============================================================
+collocation points : 900 (150 x 6)
+parameters         : 4,583
+gamma (computed)   : 2.3487
+  traj 0: x0_true=[ 2.15 -1.16]  x_hat0=[ 2.54 -1.1 ]
+  traj 1: x0_true=[ 2.1  -2.02]  x_hat0=[ 1.79 -2.03]
+  traj 2: x0_true=[-2.53 -0.69]  x_hat0=[-2.54 -0.78]
+  traj 3: x0_true=[ 1.58 -1.99]  x_hat0=[ 1.05 -1.29]
+  traj 4: x0_true=[1.72 1.73]  x_hat0=[1.89 2.19]
+  traj 5: x0_true=[-0.18  1.09]  x_hat0=[0.58 1.43]
+
+before training:
+  robust         =  63.546562
+  decay          =  0.000000
+  res            =  571.412842
+  data           =  4.826874
+  margin_robust  =  5.536779
+  margin_decay   = -1.000000
+  [  500/6000] tot=  34.93491  res= 17.81315  data= 0.34614  margin_r=+0.1266  margin_d=+0.0792
+  [ 1000/6000] tot=  11.70733  res=  7.19264  data= 0.08847  margin_r=+0.0074  margin_d=+0.0031
+  [ 1500/6000] tot=   4.30318  res=  3.32469  data= 0.02441  margin_r=-0.0525  margin_d=-0.0497
+  [ 2000/6000] tot=   1.31905  res=  1.15855  data= 0.00650  margin_r=-0.0806  margin_d=-0.0800
+  [ 2500/6000] tot=   0.52129  res=  0.49032  data= 0.00245  margin_r=-0.0918  margin_d=-0.0913
+  [ 3000/6000] tot=   0.22474  res=  0.21847  data= 0.00116  margin_r=-0.0965  margin_d=-0.0962
+  [ 3500/6000] tot=   0.13335  res=  0.13082  data= 0.00077  margin_r=-0.0980  margin_d=-0.0978
+  [ 4000/6000] tot=   0.07260  res=  0.07150  data= 0.00052  margin_r=-0.0988  margin_d=-0.0987
+  [ 4500/6000] tot=   0.04177  res=  0.04126  data= 0.00037  margin_r=-0.0994  margin_d=-0.0993
+  [ 5000/6000] tot=   0.03372  res=  0.03326  data= 0.00033  margin_r=-0.0994  margin_d=-0.0994
+  [ 5500/6000] tot=   0.02837  res=  0.02799  data= 0.00031  margin_r=-0.0996  margin_d=-0.0995
+  [ 6000/6000] tot=   0.02666  res=  0.02629  data= 0.00029  margin_r=-0.0996  margin_d=-0.0995
+
+Adam time: 285.1s
+L-BFGS time: 6.1s
+
+==============================================================
+RESULTS
+==============================================================
+  total            6930.895996      0.005110
+  res               571.412842      0.004896
+  data                4.826874      0.000214
+  robust             63.546562      0.000000
+  decay               0.000000      0.000000
+  margin_robust       5.536779     -0.100160
+  margin_decay       -1.000000     -0.099915
+
+worst lam_max robust = -0.100162  CERTIFIED
+worst lam_max decay  = -0.099915  CERTIFIED
+
+[diagnostic] L_1 std=0.00051  corr(L1,r)=+0.109
+[diagnostic] L_2 std=0.00059  corr(L2,r)=-0.110
+
+per-trajectory:
+  traj 0  x_hat0=[ 2.54 -1.1 ]  L1=10.7474  L2=13.4074  r std=0.0045
+  traj 1  x_hat0=[ 1.79 -2.03]  L1=10.7474  L2=13.4074  r std=0.0038
+  traj 2  x_hat0=[-2.54 -0.78]  L1=10.7474  L2=13.4075  r std=0.0287
+  traj 3  x_hat0=[ 1.05 -1.29]  L1=10.7473  L2=13.4076  r std=0.0056
+  traj 4  x_hat0=[1.89 2.19]  L1=10.7474  L2=13.4075  r std=0.0041
+  traj 5  x_hat0=[0.58 1.43]  L1=10.7473  L2=13.4076  r std=0.0185
+
+saved observer_Model4_MultiTraj_V1.pt
+saved training_Model4_MultiTraj_V1.png
+saved trajectories_Model4_MultiTraj_V1.png

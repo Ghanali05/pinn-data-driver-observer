@@ -1,0 +1,69 @@
+\documentclass[journal,onecolumn,12pt]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\graphicspath{{Plots/}{Block_dia/}{./}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Ltwo}{\mathcal{L}_2}
+\newcommand{\xh}{\hat{x}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\Lrob}{\mathcal{L}_{\mathrm{rob}}}
+\newcommand{\Ldec}{\mathcal{L}_{\mathrm{dec}}}
+\newcommand{\Ldata}{\mathcal{L}_{\mathrm{data}}}
+\newcommand{\Lres}{\mathcal{L}_{\mathrm{res}}}
+\newcommand{\Mrob}{M_{\mathrm{rob}}}
+\newcommand{\Mdec}{M_{\mathrm{dec}}}
+
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{problem}{Problem}
+\newtheorem{remark}{Remark}
+
+\begin{document}
+
+\title{Physics-Informed Neural Network Observer for Linear Time-Invariant Systems with LMI-Certified Noise Attenuation and Convergence Rate}
+
+\author{Ghanali~Prasad~Jadhav and Shivraj~Mohite%
+\thanks{The authors are with RPTU Kaiserslautern-Landau, Kaiserslautern, Germany (e-mail: [email]).}}
+
+\maketitle
+
+\begin{abstract}
+For linear time-invariant (LTI) plants with a known model, observer gains are computed offline and do not use measured data, whereas learning-based observers use data but usually come without a stability guarantee. This paper proposes a physics-informed neural network (PINN) observer for an LTI plant with known state-space matrices and noisy output measurements. One network estimates the state, and a second network produces the observer gain together with a trained Lyapunov matrix. Both are trained from the measured outputs alone, and the true state never enters the loss. The loss combines the residual of the observer dynamics and a data term with two penalties derived from linear matrix inequalities (LMIs): a bounded-real condition, which bounds the $\Ltwo$ gain from measurement noise and network residual to the estimation error, and a separate decay-rate condition, which sets the convergence speed. The gain bound is computed offline by a semidefinite program instead of being chosen freely, and the deployed gain is verified by an eigenvalue test of both LMIs. On a damped harmonic oscillator, the certified gain performs like the classical observers on unseen noisy trajectories, whereas a PINN observer from the literature, which has no certificate, yields a gain that does not meet the same specification. A first extension to Lipschitz nonlinearities is shown on an inverted pendulum. The contribution is the combination of output-driven learning with verifiable stability and noise-attenuation certificates, and not a lower estimation error than classical designs.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Bounded-real lemma, linear matrix inequalities, measurement noise, neural observer, physics-informed neural networks, stability certificate, state estimation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{S}{tate} estimation plays a foundational role in feedback control, monitoring and fault diagnosis, because in most applications only part of the state is measured and the measurements are often corrupted by noise. For LTI systems with a known model, the problem is classical. The Luenberger observer~\cite{luenberger1966} and the Kalman filter~\cite{kalman1960} reconstruct the state from inputs and outputs, and linear matrix inequalities (LMIs) turn bounds on the exponential decay of the estimation error, or on the gain from disturbances to the error, into convex conditions on the observer gain~\cite{boyd1994,chilali1996}. These designs come with guarantees, but the gain is computed once, offline, from the model and the chosen specification. Recorded measurements play no role in the design.
+
+In parallel, learning-based observers have recently attracted attention. A neural network can represent the observer correction or gain, and it can be fitted to measured data instead of being derived from the model alone. Physics-informed neural networks (PINNs) are a natural tool here. A PINN is trained so that its output satisfies a differential equation, which is enforced by penalising the residual of the equation at collocation points~\cite{lagaris1998,karniadakis2021}. For state estimation, the network estimate is required to follow the dynamics of the observer while being driven by the measured, noisy output. Following this idea, PINNs have been used to learn the nonlinear transformation of Kazantzis--Kravaris/Luenberger observers~\cite{niazi2025}, to learn an adaptive observer gain together with the state estimate~\cite{farkane2025}, and to enforce a contraction condition on the correction term of observers for autonomous nonlinear systems~\cite{marani2025}.
+
+A recurring difficulty is that minimising a loss does not make the result stable. Liu \emph{et al.} point out for PINN Lyapunov functions that a trained network carries no formal guarantee and that a separate verification step is needed~\cite{liu2025}. The same holds for observers, and several works therefore add guarantees. Chen \emph{et al.} design neural observers for LTI systems and for uncertain nonlinear systems and obtain exponential convergence from LMIs~\cite{chen2024}. Marani \emph{et al.} analyse how the approximation error of the network and measurement noise affect a contraction-based observer~\cite{marani2025}. Wang \emph{et al.} certify the Lyapunov stability of a neural network observer with LMI constraints in a recent preprint~\cite{wang2026}.
+
+Among the works surveyed, we did not find a PINN observer for an LTI plant that treats measurement noise through a quantitative noise-to-error gain whose value is computed rather than assumed, keeps this gain separate from the convergence rate, and is evaluated on trajectories not used in training.
+
+This paper addresses this gap for LTI plants with known system matrices and noisy output measurements. Two neural networks are trained from the measured outputs alone, and the true state never enters the loss. The first network represents the state estimate over time. The second produces the observer gain $L_\theta(t,r)=P^{-1}R(t,r)$ together with a trained Lyapunov matrix $P$, so that stability and convergence can be certified. The loss contains the residual of the observer dynamics, a term that fits the measured output, and two LMI penalties implemented as hinge terms on the largest eigenvalue of the respective LMI. The first LMI is a bounded-real condition that bounds the $\Ltwo$ gain from the measurement noise and the network residual to the estimation error. The second is a decay-rate condition that guarantees a prescribed convergence speed. Keeping the two certificates separate makes the roles of speed and noise attenuation explicit. The bound on the noise gain is computed by a semidefinite program (SDP) and is not tuned by hand. After training, the deployed gain is verified by an exact eigenvalue test.
+
+The main contributions are as follows:
+\begin{enumerate}
+    \item A PINN observer formulation for LTI systems with known matrices, trained from noisy output measurements only, with a loss built from the observer-dynamics residual, a data term and two LMI-based penalties.
+    \item A split of the guarantees into a bounded-real certificate with a computed $\Ltwo$ gain bound and a separate decay-rate certificate, together with an exact post-training verification of the deployed gain.
+    \item A simulation study on a damped harmonic oscillator covering noisy multi-trajectory training, a train--test split, an online test on unseen trajectories, and a comparison with classical observers and with a PINN observer from the literature.
+    \item An extension to Lipschitz nonlinearities through a structured S-procedure, demonstrated on an inverted pendulum.
+\end{enumerate}
+
+\input{sections_II_III}
+\input{section_IV}
+\input{section_V}
+\input{appendix_pendulum}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

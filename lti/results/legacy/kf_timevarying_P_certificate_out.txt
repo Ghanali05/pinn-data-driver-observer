@@ -1,0 +1,19 @@
+[System3] computed GAMMA = 2.3487  (SDP-optimal at P0's own scale, floor=0.1700)
+[System3] SDP's own optimal L* = [7.3684 8.3115]  (compare classical L0 = [6.5  7.75])
+[System3] warm-start (P0,L0) worst eig: robustness=+5.5368  decay=-1.0000  (P0,L0 is a warm start, not the SDP's own optimum -- training is expected to move P,R toward something at least as good)
+q = 0.0001: L(0) = [144.   0.], L(1 s) = [2.96 2.8 ], L(20 s) = [0.04 0.  ]
+   t =  0.00 s:  decay rate sigma(t) =   0.000,  noise gain gamma(t) =       inf
+   t =  0.05 s:  decay rate sigma(t) =   0.000,  noise gain gamma(t) =       inf
+   t =  0.20 s:  decay rate sigma(t) =   0.000,  noise gain gamma(t) =       inf
+   t =  1.00 s:  decay rate sigma(t) =   0.008,  noise gain gamma(t) =   172.627
+   t =  5.00 s:  decay rate sigma(t) =   0.069,  noise gain gamma(t) =   147.314
+   t = 20.00 s:  decay rate sigma(t) =   0.019,  noise gain gamma(t) =   525.012
+   over all t: min sigma(t) = 0.000, max gamma(t) = inf
+q = 0.01: L(0) = [144.   0.], L(1 s) = [3.02 3.02], L(20 s) = [1.15 0.66]
+   t =  0.00 s:  decay rate sigma(t) =   0.014,  noise gain gamma(t) =       inf
+   t =  0.05 s:  decay rate sigma(t) =   0.015,  noise gain gamma(t) =       inf
+   t =  0.20 s:  decay rate sigma(t) =   0.022,  noise gain gamma(t) =       inf
+   t =  1.00 s:  decay rate sigma(t) =   0.596,  noise gain gamma(t) =    21.503
+   t =  5.00 s:  decay rate sigma(t) =   0.575,  noise gain gamma(t) =    26.853
+   t = 20.00 s:  decay rate sigma(t) =   0.575,  noise gain gamma(t) =    26.863
+   over all t: min sigma(t) = 0.014, max gamma(t) = inf

@@ -1,0 +1,187 @@
+\section{Numerical Simulation}
+\label{sec:sim}
+This section demonstrates that the architecture of Section~\ref{sec:method} yields a certified gain whose accuracy is comparable to that of classical observers. Improved accuracy over classical designs is not claimed. Test~1 considers a damped harmonic oscillator, the linear plant for which the method was developed. Test~2 is a first step towards nonlinear plants: an inverted pendulum, treated with the same networks and a certificate extended by a Lipschitz term. Both tests follow one protocol. The networks are trained on noisy records, the deployed gain $\bar{L}$ is obtained from \eqref{eq:Lbar}, and it is compared with classical observers on trajectories that were not used in training. Test~1 closes with a comparison with a PINN observer from the literature. In both tests the certified bound $\gamma^{\star}$ is a design output and is verified only briefly (end of Section~\ref{sec:sim_t1}).
+
+\subsection{Common Setup}
+\label{sec:sim_setup}
+\emph{Training.} NN1 and NN2 have three hidden layers of 32 tanh units each. Optimisation uses Adam (learning rate $10^{-3}$ for the network weights and $5\cdot10^{-3}$ for $\hat{P}$) followed by L-BFGS. The loss weights are $w_{\mathrm{rob}}=w_{\mathrm{dec}}=100$, $w_{\mathrm{res}}=w_{\mathrm{data}}=1$, and $\delta=0.1$. Test~2 uses $w_{\mathrm{data}}=0$ (Section~\ref{sec:sim_t2}). Unless stated otherwise, a run consists of 6000 Adam steps and 500 L-BFGS iterations. The true state never enters the loss. The SDP \eqref{eq:sdp} is solved before training with CVXPY~\cite{diamond2016,agrawal2018} and the Clarabel solver~\cite{goulart2024}.
+
+\emph{Metrics.} Estimation accuracy is quantified by the root-mean-square error (RMSE) of $x_1$ and $x_2$ over the horizon and by the mean $|e_2|$ in the windows $[0,2]$, $(2,8]$ and $(8,20]$\,s. The residual magnitude is $\varepsilon_{\mathrm{res}}=\sqrt{\Lres}$. The certificate margin is the largest eigenvalue of $\Mrob$ or $\Mdec$ over all collocation points; a negative value indicates that the LMI holds at every such point. After training, both margins are recomputed exactly at $(P,P\bar{L})$.
+
+\emph{Presentation of results.} Figures that show a network trajectory (Figs.~\ref{fig:lti_noisy}, \ref{fig:lti_multi} and~\ref{fig:pend_train}) display NN1 on its own training record. Figures that show a deployed observer (Figs.~\ref{fig:lti_dep} and~\ref{fig:pend_dep}) are obtained by integrating $\dot{\hat{x}}=A\hat{x}+Bu+\bar{L}(y-C\hat{x})$ along a trajectory that was not used in training. The captions state which case applies.
+
+\subsection{Test 1: Damped Harmonic Oscillator}
+\label{sec:sim_t1}
+\emph{Plant and design.} The plant is a mass--spring--damper system with position $x_1$ and velocity $x_2$,
+\begin{equation}
+A=\begin{bmatrix}0&1\\-1&-0.5\end{bmatrix},\quad B=\begin{bmatrix}0\\1\end{bmatrix},\quad C=\begin{bmatrix}1&0\end{bmatrix},\quad D_w=1,
+\end{equation}
+with unit mass, damping coefficient $0.5$, unit stiffness and constant input $u=2$. Only the position is measured. The output is sampled every $0.01$\,s on $[0,20]$\,s and is corrupted by Gaussian noise of standard deviation $0.05$. Unless stated otherwise, the true initial state is $x(0)=[2,\,-1]^{\top}$ and the initial guess is $\hat{x}_0=[0,\,0]^{\top}$. The decay rate is $\sigma=2$. The pole-placement gain $L_0=[6.5,\,7.75]^{\top}$ places the eigenvalues of $A-L_0C$ at $-3$ and $-4$, and the associated Lyapunov matrix $P_0$ has $p_{\mathrm{floor}}=\lambda_{\min}(P_0)=0.17$. The SDP yields $\gamma^{\star}=2.349$ and $L^{\star}=[7.37,\,8.31]^{\top}$. Both $L_0$ and $L^{\star}$ serve as classical reference observers.
+
+\emph{Single trajectory.} The networks are first trained on one record with noise $0.05$. The certificate margins are $-0.0913$ and $-0.0903$, and the RMSE is $0.0118$ for $x_1$ and $0.0501$ for $x_2$ (Fig.~\ref{fig:lti_noisy}; 500 collocation points, $\hat{x}_0=[0,0]^{\top}$). The learned gain is $[10.05,\,12.41]^{\top}$ with a standard deviation below $0.001$ over the training points. The velocity estimate starts at approximately $-0.72$, compared with the true value $-1.0$, and requires about 4\,s to converge to the true velocity. The measured output is reproduced at the noise level and not below it. The distance $\|L_\theta(t,r)-L_0\|$ (bottom-left panel) increases to about $6$ and remains at that value, so the learned gain departs from the pole-placement gain early in training and does not return to it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Plots/fig_lti_noisy_train}
+\caption{Test 1, noise $0.05$, one training trajectory (6000 Adam steps). Top row: total loss, residual and data terms, and the two certificate margins, which are negative from about epoch 700. Bottom row: distance of the learned gain to $L_0$ (reference only), and the NN1 estimate of position and hidden velocity compared with the true state. Grey dots are the noisy measurements.}
+\label{fig:lti_noisy}
+\end{figure}
+
+\emph{Choice of loss terms.} Each term of \eqref{eq:Ltotal} has a role of its own. The two certificate penalties follow the bounded-real and quadratic-stability LMIs of~\cite{boyd1994}, kept as two separate conditions on a common $(P,R)$, as in the combined-objective designs of~\cite{chilali1996}. The residual $\Lres$ is the physics-informed term of~\cite{raissi2019,karniadakis2021}, and it is the only term that links the unmeasured velocity to the plant dynamics. The data term $\Ldata$ fits the measured output, as in~\cite{raissi2019}, and is not required for the certificates. No term forces $\hat{x}(0)$ towards the initial guess, because the guess is uninformative. The weights of Section~\ref{sec:sim_setup} are used in all runs.
+
+\emph{Multiple initial guesses.} A single network must cope with many initial guesses. NN1 therefore receives $\hat{x}_0$ as an additional input, and training uses $K=6$ trajectories simultaneously, each with its own initial guess. Figure~\ref{fig:lti_multi} shows one such run with noise $0.05$. A single network follows all six records, with worst margins $-0.0906$ and $-0.0896$, an RMSE of $0.0123$ for $x_1$ and $0.0749$ for $x_2$ (mean over the six records), and a learned gain of $[10.02,\,12.35]^{\top}$ with a standard deviation below $0.001$. Table~\ref{tab:multi} lists the noisy runs ($K=6$, noise $0.05$, 18 trajectories from 3 seeds) together with the classical observers on the same data. Both certificates hold in every run (margins $-0.090$ and $-0.089$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Plots/fig_lti_multi}
+\caption{Test 1, $K=6$ noisy training trajectories (noise $0.05$, 400 collocation points per trajectory, seed 0, 6000 Adam steps and 500 L-BFGS iterations). Top row: total loss, residual and data terms, and the two certificate margins. Bottom row: distance of the learned gain to $L_0$ (reference only), and NN1, conditioned on the initial guess, compared with the true position and hidden velocity (solid: true, dashed: NN1, one colour per trajectory; dots: noisy measurements).}
+\label{fig:lti_multi}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Test 1, multi-trajectory training, noise $0.05$. $\bar{e}_2$ is the mean $|e_2|$ in the window; ranges are taken over seeds.}
+\label{tab:multi}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\hline
+Variant & Seeds & RMSE $x_2$ & $\bar e_2$, 0--2\,s & $\bar e_2$, after 8\,s\\
+\hline
+150 points per trajectory & 3 & 0.133 & 0.14--0.36 & 0.043--0.059\\
+400 points per trajectory & 3 & 0.103 & 0.12--0.32 & 0.033--0.043\\
+400 points, 40\% in $[0,3]$\,s & 2 & 0.093 & 0.11--0.15 & 0.039--0.052\\
+150 points, 50\% in $[0,3]$\,s & 2 & 0.127 & 0.06--0.24 & 0.065--0.069\\
+12000 Adam steps & 2 & 0.129 & 0.12--0.41 & 0.023--0.043\\
+NN1 64 units wide & 2 & 0.143 & 0.13--0.45 & 0.042--0.047\\
+classical $L_0$ / $L^{\star}$ & --- & 0.137 / 0.135 & 0.31 / 0.31 & 0.008 / 0.009\\
+\hline
+\end{tabular}
+\end{table}
+
+Most of the error originates in the start-up transient, as it does for the classical observer ($0.31$). After 8\,s the NN1 error lies between $0.02$ and $0.07$, which is three to nine times the classical value of $0.008$. More collocation points reduce the error most (RMSE of $x_2$ from $0.133$ to $0.103$), longer training lowers the late error but not the transient, and a wider NN1 yields no improvement. The spread between seeds is large ($0.075$ to $0.158$ for 400 points). The comparison is not like for like: NN1 is fitted offline to a recorded trajectory and is not causal, whereas the classical observer runs online. The two are therefore not ranked on this basis. To assess generalisation within one trajectory, measurements at test times are excluded from the loss. A random 80/20 split gives equal training and test errors (test/train ratio $1.03$ for $x_1$ and $0.99$ for $x_2$), but this is a weak test because neighbouring samples are only $0.01$\,s apart. Holding out the block $[10,14)$\,s is more demanding: the error of $x_1$ in the block is three times the training error, and that of $x_2$ is $1.2$ times. On both splits the fit to the measured output is at the noise level.
+
+\emph{Deployed gain on unseen trajectories.} The main comparison runs the gain as a live observer. The three networks above (400 points, seeds 0 to 2) are used, and $\dot{\hat{x}}=A\hat{x}+Bu+L(y-C\hat{x})$ is integrated with RK4 at a step of $0.01$\,s on 20 trajectories that were not used in training. Each trajectory has a new initial state $x(0)\sim\mathcal{N}([2,-1],1.2^2I)$, an initial guess $\hat{x}_0=x(0)+\mathcal{N}(0,0.6^2I)$ and a new noise realisation, and all observers receive the same noise. The compared observers are $L_0$, $L^{\star}$, the constant gain $\bar{L}$, and the online gain $L_\theta(t,r)$ from NN2 (Table~\ref{tab:held}; Fig.~\ref{fig:lti_dep} shows one trajectory).
+
+\begin{table}[t]
+\centering
+\caption{Test 1, unseen trajectories, noise $0.05$, 20 trajectories, mean over three networks.}
+\label{tab:held}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\hline
+Observer & RMSE $x_1$ & RMSE $x_2$ & $\bar e_2$, 0--2\,s & 2--8\,s & $>8$\,s\\
+\hline
+classical $L_0$ & 0.0393 & 0.1458 & 0.326 & 0.009 & 0.008\\
+classical $L^{\star}$ & 0.0374 & 0.1443 & 0.329 & 0.010 & 0.009\\
+PINN, constant $\bar L$ & 0.0335 & 0.1450 & 0.324 & 0.012 & 0.011\\
+PINN, online $L_\theta(t,r)$ & 0.0335 & 0.1450 & 0.324 & 0.012 & 0.011\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Plots/fig_lti_deploy}
+\caption{Test 1, deployed observers on the first unseen trajectory (network seed 0, noise $0.05$, $\hat{x}_0$ offset from the truth). Left: measured and true position with the three estimates. Middle: hidden velocity. Right: velocity error on a logarithmic axis. The three gains give almost identical results. RMSE of $x_2$ on this trajectory: $0.186$ ($L_0$), $0.179$ ($L^{\star}$), $0.187$ ($\bar{L}$).}
+\label{fig:lti_dep}
+\end{figure}
+
+The learned gains are $\bar{L}=[10.02,\,12.35]^{\top}$, $[9.99,\,12.30]^{\top}$ and $[10.01,\,12.33]^{\top}$ with $\mathrm{eig}(P)\approx[0.107,\,2.386]$. At $(P,P\bar L)$ the robust margin is $-0.091$, $-0.090$, $-0.090$ and the decay margin is $-0.090$, $-0.089$, $-0.089$, so all three gains are certified. The online gain $L_\theta(t,r)$ gives the same results as $\bar{L}$, because NN2 learned an essentially constant gain (its standard deviation over the training points is below $0.001$ for a mean near $10$). This is the expected outcome for a linear plant with stationary noise, since the steady-state Kalman gain is itself constant~\cite{anderson1979}. The certified gain performs like a classical Luenberger observer: the RMSE of $x_2$ is $0.145$, compared with $0.144$ to $0.146$ for the classical gains, and the late error is $0.011$, compared with $0.008$ to $0.009$. No improvement over the classical observers is observed. What is transferred from training to deployment is the gain and not the trajectory of NN1, so the network need not be evaluated at run time.
+
+\emph{Certificate check.} The bound $\gamma^{\star}$ is computed and not measured. It was therefore compared with the exact worst-case gain of each constant gain, namely the $H_\infty$ norm of $G_{w\to e}(s)=-(sI-(A-LC))^{-1}LD_w$, and with $200$ noisy simulations. The inequality of Lemma~\ref{lem:rob} was also tested on 200 runs with random initial errors (Table~\ref{tab:hinf}). The exact norm lies between $1.51$ and $1.59$, below $\gamma^{\star}=2.35$ for all gains, and the largest value of the lemma ratio is $0.58$, so the inequality is never close to being violated. The bound is conservative by a factor of about $1.5$, and random noise reaches only about $0.35$ because the worst case requires narrowband noise near $3.6$\,rad/s. The classical $L_0$ violates the robust LMI at $(P_0,\gamma^{\star})$ ($+5.54$) although its actual gain is $1.55$; the LMI is sufficient but not necessary. The learned gain is about 5\% above the best classical value ($1.59$ against $1.51$), consistent with Table~\ref{tab:held}.
+
+\begin{table}[t]
+\centering
+\caption{Test 1, computed bound $\gamma^{\star}=2.349$ compared with the actual gain. The last column is the largest value of $\int\|e\|^2\,/\,(e_0^{\top}Pe_0+\gamma^{\star2}\int\|w\|^2)$ over 200 runs; the bound requires $\le1$.}
+\label{tab:hinf}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\hline
+Gain & LMI margin rob./dec. & Exact $H_\infty$ & Noise ratio & Lemma ratio\\
+\hline
+classical $L_0$ & $+5.54$ / $-1.00$ & 1.552 & 0.28 & 0.33\\
+classical $L^{\star}$ & $0.00$ / $0.00$ & 1.511 & 0.29 & 0.47\\
+PINN $\bar L$ (3 seeds) & $-0.09$ / $-0.09$ & 1.585--1.586 & 0.35 & 0.51--0.58\\
+\hline
+\end{tabular}
+\end{table}
+
+\emph{Comparison with a PINN observer from the literature.} To place the results among PINN observers, the adaptive PINN observer (APINN-Obs) of Farkane \emph{et al.}~\cite{farkane2025} was re-implemented and trained on the same plant and data. A single network maps $(t,\hat{x}_0)$ to the state estimate $\hat{x}(t)$ and to an observer gain $K(t,\hat{x}_0)$. Its loss is the sum, with equal weights, of three mean-squared terms: the misfit of $\hat{x}(0)$ to $\hat{x}_0$, the residual of $\dot{\hat{x}}=A\hat{x}+Bu+K(y-C\hat{x})$ at collocation points, and the output misfit $y-C\hat{x}$. As in the proposed method, the true state is not used. The method has no Lyapunov matrix and no LMI, and its convergence statement holds in the limit of an increasing number of training points. The network (five hidden layers of 50 tanh units with layer normalisation and residual connections, following~\cite{farkane2025}) was trained on the six noisy records of Table~\ref{tab:multi} with the same budget as the proposed method (6000 Adam steps and 500 L-BFGS iterations), for three seeds. Its state estimate follows the training records (RMSE of $x_2$ between $0.06$ and $0.13$), but it is a function of $t$ and $\hat{x}_0$ only and cannot be evaluated on a new record. Only the gain can be transferred, and this is done in two ways: the average $\bar{K}$ over time and training records, run as a constant gain, and $K(t,\hat{x}_0)$ evaluated online with the initial guess of the new trajectory. Both are run on the unseen trajectories of the previous paragraphs. Each gain is then checked against the certificates of Section~\ref{sec:method} by solving, for the fixed gain, a small SDP in $P\succeq p_{\mathrm{floor}}I$ for the smallest $\gamma$ with $\Mrob\preceq0$ and $\Mdec\preceq0$ at $\sigma=2$.
+
+\begin{table}[t]
+\centering
+\caption{Test 1, proposed observer and APINN-Obs on the unseen trajectories of Table~\ref{tab:held} (noise $0.05$, 20 trajectories). The last two columns are means over three networks, except for the online gain, for which the three networks are listed. $\gamma_{\min}$ is the smallest bound for which both LMIs hold at $\sigma=2$ for the fixed gain.}
+\label{tab:base}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\hline
+Observer & Decay rate & Exact $H_\infty$ & $\gamma_{\min}$ & RMSE $x_2$ & $\bar e_2$, $>8$\,s\\
+\hline
+classical $L^{\star}$ & 2.36 & 1.51 & 2.35 & 0.144 & 0.009\\
+PINN, proposed $\bar L$ & 2.21 & 1.59 & 2.45 & 0.145 & 0.011\\
+APINN-Obs, constant $\bar K$ & 0.28--0.32 & 0.16--0.45 & infeasible & 0.198 & 0.015\\
+APINN-Obs, online $K(t,\hat{x}_0)$ & --- & --- & --- & 0.41 / 0.22 / 26.3 & 0.27 / 0.09 / 28.1\\
+\hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:base} gives the results. The constant gains are small, from $[0.06,\,-0.02]^{\top}$ to $[0.15,\,0.12]^{\top}$, so the observer is close to an open-loop simulation of the model. The decay rate of the error is $0.28$ to $0.32$, near the value $0.25$ of the plant itself, and the error in the first eight seconds remains large (RMSE of $x_2$ $0.198$ against $0.145$). The small $H_\infty$ norm of these gains does not indicate good noise attenuation; it shows that the measurement is hardly used. The online gain is not reliable on new trajectories: the error is $0.22$ and $0.41$ for two networks, and it grows to $26.3$ for the third, whose training records did not cover the initial guesses of the unseen trajectories. The small gains follow from the loss. The output term already forces $y-C\hat{x}$ to the noise level on the training records, and the loss does not fix $K$ any further. On the training points, the product $K(y-C\hat{x})$ and the model residual $\dot{\hat{x}}-A\hat{x}-Bu$ have almost the same magnitude (ratio $0.98$ for all three networks), so the gain compensates for the mismatch between the network and the model, and it carries no stability meaning. None of the gains satisfies the decay LMI at $\sigma=2$, since the decay rate of $A-\bar{K}C$ is below $0.33$, so the SDP is infeasible.
+
+This comparison has limits. The specification (decay rate $2$, bounded noise gain) is ours, and APINN-Obs was not designed for it. It was designed to produce a state estimate on a fixed record, a task that the network does well on its training records. The implementation is our own, one plant and three seeds are used, and the hyperparameters of the original were adopted only where~\cite{farkane2025} states them. The comparison shows what the certificates add when a gain must be transferred to new trajectories, and it does not show that the original method fails at its own task.
+
+\subsection{Test 2: Inverted Pendulum (Preliminary Extension)}
+\label{sec:sim_t2}
+This test is a preliminary step and not a complete treatment of nonlinear plants. The networks are not modified to learn the nonlinearity. The known term $g\sin x_1$ enters the observer and the residual, and the certificate is extended by one Lipschitz term with two trained multipliers. The question addressed is whether the same training still yields a certified gain, and whether that gain is comparable to a classical one.
+
+\emph{Training.} NN1 and NN2 are as in Test~1. They are trained on one noisy record with $x(0)=[0.8,\,-0.5]^{\top}$, $\hat{x}_0=[0,0]^{\top}$, 500 collocation points, 6000 Adam steps and 500 L-BFGS iterations. Here $w_{\mathrm{data}}=0$, so the loss contains only the residual and the two certificate penalties. The S-procedure multipliers $\tau_r,\tau_d$ introduced below are trained together with $P$ and $R$, and the deployed margins are evaluated at the learned values. Figure~\ref{fig:pend_train} shows the training run.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Plots/fig_pend_train}
+\caption{Test 2, training run (seed 0, $\gamma=1.3\gamma^{\star}$, noise $0.02$\,rad, $w_{\mathrm{data}}=0$). Top row: total loss; residual and, as a monitor only, the output misfit (not part of the loss); the two certificate margins during Adam and after L-BFGS (markers, $-0.053$ and $-0.098$). Bottom row: distance of the learned gain to $L_0$ (reference only), and the measured angle and hidden angular velocity: true state, NN1, and the deployed observer with constant $\bar{L}=[22.06,\,52.26]^{\top}$ from $\hat{x}_0=[y(0),0]^{\top}$ on the same record.}
+\label{fig:pend_train}
+\end{figure}
+
+\emph{Plant.} The pendulum is described by $\dot{x}_1=x_2$, $\dot{x}_2=g\sin x_1-bx_2+u$ with $g=9.81$ and $b=0.5$, unit mass and unit length. Only $y=x_1$ is measured, with noise of standard deviation $0.02$\,rad, so the angular velocity is hidden. The known input $u=-Kx+7\sin(t+\phi)$ keeps the trajectories within about $\pm1$ rad. The dynamics are written as $\dot{x}=A_0x+Hg\sin x_1+Bu$ with $A_0=\begin{bmatrix}0&1\\0&-b\end{bmatrix}$ and $H=[0,\,1]^{\top}$. The nonlinearity depends on $x_1$ alone, and the sector bound $\ell=g$ follows from the mean value theorem. Both certificates use a structured S-procedure with the term $\tau\ell^2E^{\top}E$, $E=[1\ \ 0]$, and input direction $H$. A bound on the full vector $\Delta f\in\R^2$ with the weight $\tau\ell^2I$ is infeasible for every $\ell$ from $1$ to $9.81$. Keeping the direction $H$ but using the weight $\tau\ell^2I$ is feasible and gives a bound about five times larger at $\ell=g$ ($23.7$ against $4.5$). The structured form is feasible globally and gives the smallest bound (Appendix~\ref{app:pend}, Table~\ref{tab:app_forms}). With pole placement at $-6$ and $-7$ as anchor, the SDP yields $\gamma^{\star}=4.499$ and $L^{\star}=[60.9,\,158.5]^{\top}$.
+
+\emph{Slack in $\gamma$.} When training uses exactly $\gamma=\gamma^{\star}$, the robust margin remains at $+0.04$ even after 20000 steps, because the SDP optimum leaves no room for the margin $\delta=0.1$. Training at $1.15\gamma^{\star}$ and $1.3\gamma^{\star}$ gives robust margins of $-0.009$ to $-0.012$ and $-0.053$ to $-0.054$, respectively, with decay margins of $-0.096$ and $-0.098$. The learned gain is constant (standard deviation below $0.005$): $\bar{L}\approx[24,\,60]^{\top}$ at $1.15\gamma^{\star}$ and $[22,\,53]^{\top}$ at $1.3\gamma^{\star}$. Test~1 therefore trains at $\gamma^{\star}$, whereas Test~2 requires a factor of $1.15$ to $1.3$ above it.
+
+\emph{Unseen trajectories.} The gains are tested on 20 new trajectories with new initial state, excitation phase and noise, using $\dot{\hat{x}}=A_0\hat{x}+g\sin\hat{x}_1+Bu+L(y-\hat{x}_1)$. Table~\ref{tab:pend} reports the results for $\hat{x}_0=[0,0]^{\top}$. As an additional reference, an extended Kalman filter (EKF) is included, using the best of four process-noise levels selected on the test set, which favours the EKF.
+
+\begin{table}[t]
+\centering
+\caption{Test 2, unseen trajectories, noise $0.02$\,rad, $\hat{x}_0=[0,0]^{\top}$. PINN rows are means over two seeds.}
+\label{tab:pend}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\hline
+Observer & RMSE $x_1$ & RMSE $x_2$ & $\bar e_2$, 0--2\,s & 2--8\,s & $>8$\,s\\
+\hline
+pole placement $L_0$ & 0.0333 & 0.2012 & 0.394 & 0.016 & 0.015\\
+SDP $L^{\star}$ & 0.0222 & 0.2113 & 0.389 & 0.025 & 0.025\\
+EKF (tuned on test set) & 0.0048 & 0.0328 & 0.034 & 0.011 & 0.011\\
+PINN, $\gamma=1.15\gamma^{\star}$ & 0.0260 & 0.1999 & 0.392 & 0.018 & 0.017\\
+PINN, $\gamma=1.3\gamma^{\star}$ & 0.0271 & 0.1964 & 0.394 & 0.017 & 0.017\\
+\hline
+\end{tabular}
+\end{table}
+
+The certified gains perform like the classical fixed-gain observers and do not outperform them. At $(P,P\bar{L})$ the robust margin lies between $-0.009$ and $-0.054$ and the decay margin between $-0.095$ and $-0.099$, so all learned gains are certified. The error in the first two seconds is large for every fixed gain ($0.39$). The cause is high-gain peaking: a gain of $20$ to $150$ multiplies an initial innovation of $0.8$ (for $\hat{x}_0=[0,0]^{\top}$) and drives $\hat{x}_2$ in the wrong direction for about two seconds. Starting from $\hat{x}_0=[y(0),\,0]^{\top}$, which uses only the first measurement, lowers the RMSE of $x_2$ from about $0.20$ to about $0.064$ and the early error from $0.39$ to $0.11$--$0.12$ for the pole-placement, SDP and PINN gains alike. This requires no retraining, and the certificates hold for any $\hat{x}_0$. Figure~\ref{fig:pend_dep} shows this start on one unseen trajectory. Raising $\sigma$ from $2$ to $14$ does not reduce the early error ($0.39$--$0.42$) and increases the later one. A time-varying gain that starts high and decays to the learned constant, which is not certified, improves the RMSE of $x_2$ by at most 5\% ($0.061$ compared with $0.064$), and initial boosts of $30$ times the late gain or more led to divergence in simulation. With the better initial guess the EKF ($0.033$, started from $[0,0]^{\top}$) is still about twice as accurate. Its gain adapts to the state whereas the gain of the proposed observer does not; in exchange, the proposed gain is certified, while the EKF carries no guarantee.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Plots/fig_pend_deploy}
+\caption{Test 2, deployed observers on the first unseen trajectory (noise $0.02$\,rad). The fixed-gain observers start from $\hat{x}_0=[y(0),0]^{\top}$ and use $\bar{L}\approx[22,53]^{\top}$ for the PINN gain ($\gamma=1.3\gamma^{\star}$); the EKF starts from $[0,0]^{\top}$. Panels as in Fig.~\ref{fig:lti_dep}. RMSE of $x_2$ on this trajectory: $0.060$ ($L_0$), $0.061$ ($L^{\star}$), $0.061$ (PINN), $0.042$ (EKF).}
+\label{fig:pend_dep}
+\end{figure}
+
+\emph{NN1 on the pendulum.} On its own training record, the trajectory of NN1 is considerably less accurate than the deployed observer (Fig.~\ref{fig:pend_train}, bottom right). The RMSE of $x_2$ is $0.361$ for NN1 and $0.057$ for the deployed observer. The mean $|e_2|$ in the three windows is $0.749$, $0.159$, $0.087$ for NN1 and $0.106$, $0.016$, $0.015$ for the deployed observer, and $\hat{x}(0)$ of NN1 starts at $[0.79,\,1.64]$ compared with the true $[0.8,\,-0.5]$. The residual remains large (about $4$ at the end of Adam), since NN1 cannot follow noise that is multiplied by a large gain. The deployed observer, not NN1, is therefore reported as the pendulum estimate.
+
+\subsection{Discussion}
+\label{sec:sim_disc}
+For the damped harmonic oscillator, the architecture yields a certified, constant gain whose accuracy is comparable to that of the classical observers: the RMSE of $x_2$ is $0.145$ against $0.144$ to $0.146$, and the error after 8\,s is $0.011$ against $0.008$ to $0.009$. The computed bound holds in every check, with a conservatism of about $1.5$. A re-implemented PINN observer without certificate (APINN-Obs) yields gains that are small or unreliable on new trajectories, and none meets the decay specification. For the pendulum, the same training with the extended certificate again yields certified gains comparable to the classical ones ($0.196$ to $0.200$ against $0.201$ to $0.211$ for the RMSE of $x_2$ from $\hat{x}_0=[0,0]^{\top}$). The EKF is more accurate, but its gain carries no guarantee. Four limitations apply. Each test uses a single plant with two or three seeds. The pendulum requires a slack factor of $1.15$ to $1.3$ on $\gamma^{\star}$. The $\Ltwo$ bound covers finite-energy noise on a finite horizon and makes no statement about the variance under stochastic noise. For a time-varying gain $L_\theta(t,r)$ the LMIs are enforced at collocation points only, which is why the constant gain is deployed and verified exactly. Whether a network that learns the nonlinearity, or a gain that adapts online, can retain the certificate remains an open question for nonlinear plants.

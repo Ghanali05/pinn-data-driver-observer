@@ -1,0 +1,12 @@
+[System3] computed GAMMA = 2.3487  (SDP-optimal at P0's own scale, floor=0.1700)
+[System3] SDP's own optimal L* = [7.3684 8.3115]  (compare classical L0 = [6.5  7.75])
+[System3] warm-start (P0,L0) worst eig: robustness=+5.5368  decay=-1.0000  (P0,L0 is a warm start, not the SDP's own optimum -- training is expected to move P,R toward something at least as good)
+[ 1000/6000] tot=0.0960 mse0=0.0319 mse_g=0.0203 mse_y=0.0438
+[ 2000/6000] tot=0.0349 mse0=0.0021 mse_g=0.0084 mse_y=0.0244
+[ 3000/6000] tot=0.0214 mse0=0.0008 mse_g=0.0035 mse_y=0.0171
+[ 4000/6000] tot=0.0179 mse0=0.0011 mse_g=0.0029 mse_y=0.0139
+[ 5000/6000] tot=0.0189 mse0=0.0029 mse_g=0.0029 mse_y=0.0132
+[ 6000/6000] tot=0.0125 mse0=0.0002 mse_g=0.0017 mse_y=0.0107
+final: tot=0.0092 mse0=0.0000 mse_g=0.0017 mse_y=0.0075  time 745s
+training-record RMSE of the network trajectory: x1 0.0613  x2 0.0641
+K(t,x0) mean over t and records = [ 0.063 -0.021]   std over t = [0.631 0.284]   std over records = [0.113 0.096]

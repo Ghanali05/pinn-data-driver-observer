@@ -1,0 +1,21 @@
+[System4] SDP: gamma* = 7.2258, gamma_train = 7.9484, lambda_min(P*) = 1.0000, gamma_L2 = gamma/sqrt(2 sigma lambda_min(P)) = 3.6129
+[System4] SDP gain L* = [ 7.2446 11.2543]  (classical pole-placement L0 = [6.5  7.75])
+[System4] warm start (P0, L0) worst eigenvalue of M: +90.0015
+UNSEEN trajectories, noise 0.05, 20 trajectories, mean over 3 networks
+method                          RMSE x1  RMSE x2  |e2| 0-2s    2-8s     >8s   net-to-net std of RMSE x2
+classical L0                     0.0393   0.1458      0.326   0.009   0.008   0.0000
+classical L*                     0.0374   0.1512      0.313   0.012   0.011   0.0000
+proposed                         0.0431   0.1475      0.326   0.008   0.008   0.0002
+APINN-Obs                        0.1822   0.1979      0.473   0.154   0.015   0.0027
+APINN-Obs, K(t,x0) online       13.5818   8.9605      0.388   1.553   9.486   12.2281
+
+POST-HOC CERTIFICATE CHECK of the constant gains   (target decay rate sigma = 2, P >= 1 I, gamma* = 7.226)
+gain                                     L  decay rate   H_inf   min gamma  gamma_L2
+classical L0                   [6.5, 7.75]       3.000   1.552       7.871     3.936
+classical L*               [7.245, 11.254]       3.872   1.817       7.226     3.613
+proposed (seed 0)           [5.199, 6.483]       2.850   1.583       7.745     3.873
+proposed (seed 1)            [5.26, 6.451]       2.880   1.570       7.742     3.871
+proposed (seed 2)           [5.198, 6.487]       2.849   1.584       7.745     3.872
+APINN-Obs (seed 0)         [0.063, -0.021]       0.281   0.164  infeasible         -
+APINN-Obs (seed 1)         [0.071, -0.012]       0.285   0.182  infeasible         -
+APINN-Obs (seed 2)          [0.145, 0.119]       0.322   0.454  infeasible         -

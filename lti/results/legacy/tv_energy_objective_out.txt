@@ -1,0 +1,11 @@
+design                                          gamma       J            L(0)  RMSE x2  |e2| 0-2s    2-8s
+const (P,R), floor 0.17                          2.51   1.099     [ 8.8 11.1]   0.1458      0.323   0.011
+const (P,R), floor 0.01                          1.99   0.579   [159.6 241. ]   0.1593      0.319   0.046
+time-varying, floor 0.17                         2.65   0.687     [11.5 -0.4]   0.1062      0.235   0.012
+time-varying, floor 0.01                         2.10   0.437     [66.8 31. ]   0.1257      0.245   0.048
+  f = lambda x, L: A @ x + (B @ u).ravel() + L * (y - (C @ x)[0])
+  f = lambda x, L: A @ x + (B @ u).ravel() + L * (y - (C @ x)[0])
+  x = x + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); out[i + 1] = x
+  x = x + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); out[i + 1] = x
+  e = x_np.T - xh; e2 = np.abs(e[:, 1]); rm = np.sqrt((e ** 2).mean(0))
+time-varying, floor 0.001                        2.08   0.428   [645.5 342.3]      nan        nan     nan

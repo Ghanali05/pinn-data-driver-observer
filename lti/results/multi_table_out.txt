@@ -1,0 +1,11 @@
+[System4] SDP: gamma* = 7.2258, gamma_train = 7.9484, lambda_min(P*) = 1.0000, gamma_L2 = gamma/sqrt(2 sigma lambda_min(P)) = 3.6129
+[System4] SDP gain L* = [ 7.2446 11.2543]  (classical pole-placement L0 = [6.5  7.75])
+[System4] warm start (P0, L0) worst eigenvalue of M: +90.0015
+nc400: seeds 0,1,2   RMSE x2 per seed [0.173, 0.141, 0.228] mean 0.181   |e2| 0-2s 0.26-0.47   >8s 0.041-0.053
+nc150: seeds 0,1,2   RMSE x2 per seed [0.208, 0.331, 0.124] mean 0.221   |e2| 0-2s 0.23-0.71   >8s 0.037-0.068
+  jsonl nc400_wres1 1 rmse2 0.141
+  jsonl nc400_wres1 2 rmse2 0.228
+  jsonl nc400_wres1 0 rmse2 0.173
+  jsonl nc150_wres1 1 rmse2 0.331
+  jsonl nc150_wres1 0 rmse2 0.208
+  jsonl nc150_wres1 2 rmse2 0.124

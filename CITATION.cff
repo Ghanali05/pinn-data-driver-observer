@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "pinn-data-driver-observer: PINN-based observer with a merged LMI certificate"
+type: software
+authors:
+  - family-names: Jadhav
+    given-names: Ghanali Prasad
+    affiliation: "RPTU Kaiserslautern-Landau"
+date-released: 2026-12-10
+repository-code: "https://github.com/Ghanali05/pinn-data-driver-observer"
+abstract: "Physics-informed neural-network observer for LTI and Lipschitz plants with a single merged LMI certificate (exponential decay rate and bounded L2 gain). Code and results for a Project Thesis, M.Sc. Automation and Control."
+keywords:
+  - physics-informed neural networks
+  - state observer
+  - linear matrix inequality
+  - Lyapunov stability

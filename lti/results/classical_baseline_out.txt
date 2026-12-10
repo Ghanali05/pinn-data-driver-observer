@@ -1,0 +1,4 @@
+NC=400 L0 (pole placement)    rmse2(mean over 18 traj)=0.098  |e2| windows [0-2,2-8,8-20] = [0.211 0.009 0.008]
+NC=400 L* (SDP)               rmse2(mean over 18 traj)=0.102  |e2| windows [0-2,2-8,8-20] = [0.204 0.011 0.011]
+NC=150 L0 (pole placement)    rmse2(mean over 18 traj)=0.113  |e2| windows [0-2,2-8,8-20] = [0.245 0.009 0.008]
+NC=150 L* (SDP)               rmse2(mean over 18 traj)=0.115  |e2| windows [0-2,2-8,8-20] = [0.234 0.011 0.011]

@@ -1,0 +1,195 @@
+\appendices
+\section{Complete Derivation for the Inverted Pendulum}
+\label{app:pend}
+\providecommand{\MrobN}{M^{\mathrm{nl}}_{\mathrm{rob}}}
+\providecommand{\MdecN}{M^{\mathrm{nl}}_{\mathrm{dec}}}
+This appendix gives the model, the sector bound, the error dynamics, the two certificates with their proofs, the explicit matrices for $n=2$, the SDP, and the check of the trained gains for Test~2.
+
+\subsection{Plant and decomposition}
+The pendulum with unit mass and unit length, viscous damping $b$ and applied torque $u$ is
+\begin{equation}
+\dot{x}_1=x_2,\qquad \dot{x}_2=g\sin x_1-bx_2+u,\qquad y=x_1+D_ww,
+\end{equation}
+with $g=9.81$, $b=0.5$ and $D_w=1$. Only the angle is measured. The dynamics are split into a linear part and a nonlinearity that depends on $x_1$ alone,
+\begin{equation}
+\dot{x}=A_0x+H\varphi(x_1)+Bu,\qquad \varphi(a)=g\sin a, \label{eq:app_plant}
+\end{equation}
+\begin{equation}
+A_0=\begin{bmatrix}0&1\\0&-b\end{bmatrix},\quad H=B=\begin{bmatrix}0\\1\end{bmatrix},\quad C=E=\begin{bmatrix}1&0\end{bmatrix}.
+\end{equation}
+The linearisation at the origin, $A_0+gHE$, has the eigenvalues $2.892$ and $-3.392$, so the upright position is unstable. The known input $u=-Kx+7\sin(t+\phi_0)$ with $K=[15.81,\,4.5]$ places the poles of the linearised closed loop at $-2$ and $-3$ and keeps the trajectories within about $\pm1$\,rad. Because $u$ is known, it cancels in the error dynamics below, and the observer analysis does not depend on the feedback.
+
+\subsection{Sector bound}
+\begin{lemma}[Sector bound]\label{lem:sector}
+For all $a,b\in\R$, $|\varphi(a)-\varphi(b)|\le\ell\,|a-b|$ with $\ell=g$. Consequently, for $e=x-\hat{x}$ and $\Delta\varphi=\varphi(x_1)-\varphi(\hat{x}_1)$,
+\begin{equation}
+\Delta\varphi^2\le\ell^2e_1^2=\ell^2\,e^{\top}E^{\top}E\,e. \label{eq:sector}
+\end{equation}
+\end{lemma}
+\begin{IEEEproof}
+By the mean value theorem, $\varphi(a)-\varphi(b)=g\cos(\xi)(a-b)$ for some $\xi$ between $a$ and $b$, and $|\cos\xi|\le1$. Since $e_1=x_1-\hat{x}_1=Ee$, the second claim follows.
+\end{IEEEproof}
+The bound is global: it holds for every pair $(x_1,\hat{x}_1)$, whatever the trajectory. It holds with equality in the limit $\xi=0$, so $\ell=g$ is the smallest constant that is valid for all angles.
+
+\subsection{Observer and error dynamics}
+The network estimate and the deployed observer satisfy
+\begin{equation}
+\dot{\hat{x}}=A_0\hat{x}+H\varphi(\hat{x}_1)+Bu+L_\theta(t,r)\,r+\varepsilon,\qquad r=y-C\hat{x}, \label{eq:app_obs}
+\end{equation}
+where the residual
+\begin{equation}
+\varepsilon:=\dot{\hat{x}}-A_0\hat{x}-H\varphi(\hat{x}_1)-Bu-L_\theta(t,r)\,r
+\end{equation}
+is what $\Lres$ penalises; for the deployed constant-gain observer $\varepsilon\equiv0$. Subtracting \eqref{eq:app_obs} from \eqref{eq:app_plant}, and using $r=Ce+D_ww$, gives, with $L=L_\theta(t,r)$,
+\begin{equation}
+\dot{e}=(A_0-LC)\,e+H\,\Delta\varphi-LD_w\,w-\varepsilon. \label{eq:app_err}
+\end{equation}
+Let $V=e^{\top}Pe$ with $P\succ0$ and $R=PL$. Because $P$ is symmetric, $(A_0-LC)^{\top}P+P(A_0-LC)=\Psi(P,R)$ with
+\begin{equation}
+\Psi(P,R):=A_0^{\top}P+PA_0-C^{\top}R^{\top}-RC,
+\end{equation}
+and therefore
+\begin{equation}
+\dot{V}=e^{\top}\Psi(P,R)\,e+2e^{\top}PH\,\Delta\varphi-2e^{\top}RD_w\,w-2e^{\top}P\varepsilon. \label{eq:app_Vdot}
+\end{equation}
+
+\subsection{Certificates}
+For multipliers $\tau_d,\tau_r>0$ define
+\begin{align}
+\MdecN(P,R,\sigma,\tau_d)&:=\begin{bmatrix}\Psi+2\sigma P+\tau_d\ell^2E^{\top}E & PH\\ H^{\top}P & -\tau_d\end{bmatrix}, \label{eq:app_Mdec}\\
+\MrobN(P,R,\gamma,\tau_r)&:=\begin{bmatrix}
+\Psi+I+\tau_r\ell^2E^{\top}E & -RD_w & -P & PH\\
+-D_w^{\top}R^{\top} & -\gamma^2I_{p_w} & 0 & 0\\
+-P & 0 & -\gamma^2I_n & 0\\
+H^{\top}P & 0 & 0 & -\tau_r
+\end{bmatrix}. \label{eq:app_Mrob}
+\end{align}
+For $n=2$, $p=p_w=1$ these are $3\times3$ and $6\times6$ matrices.
+
+\begin{lemma}[Decay rate with the Lipschitz term]\label{lem:decay_nl}
+Let $P\succ0$, $L_\theta=P^{-1}R$ and $\tau_d>0$. If $\MdecN(P,R(t,r),\sigma,\tau_d)\preceq0$ at every $(t,r)$ visited by the solution, then for $w\equiv0$ and $\varepsilon\equiv0$ and every initial error,
+\begin{equation}
+V(t)\le e^{-2\sigma t}V(0),\qquad \norm{e(t)}\le\sqrt{\lambda_{\max}(P)/\lambda_{\min}(P)}\;e^{-\sigma t}\norm{e(0)}.
+\end{equation}
+\end{lemma}
+\begin{IEEEproof}
+For $w\equiv0$, $\varepsilon\equiv0$, \eqref{eq:app_Vdot} gives $\dot V+2\sigma V=e^{\top}(\Psi+2\sigma P)e+2e^{\top}PH\,\Delta\varphi$. By \eqref{eq:sector}, $\tau_d(\ell^2e^{\top}E^{\top}Ee-\Delta\varphi^2)\ge0$. Adding it,
+\begin{equation}
+\dot V+2\sigma V\le\begin{bmatrix}e\\\Delta\varphi\end{bmatrix}^{\top}\MdecN\begin{bmatrix}e\\\Delta\varphi\end{bmatrix}\le0.
+\end{equation}
+Hence $V(t)\le e^{-2\sigma t}V(0)$, and the norm bound follows from $\lambda_{\min}(P)\norm{e}^2\le V\le\lambda_{\max}(P)\norm{e}^2$.
+\end{IEEEproof}
+
+\begin{lemma}[Bounded-real gain with the Lipschitz term]\label{lem:rob_nl}
+Let $P\succ0$, $L_\theta=P^{-1}R$, $\gamma>0$ and $\tau_r>0$. If $\MrobN(P,R(t,r),\gamma,\tau_r)\preceq0$ at every $(t,r)$ visited by the solution, then along every solution of \eqref{eq:app_err} on $[0,t_{\mathrm{end}}]$,
+\begin{equation}
+\int_0^{t_{\mathrm{end}}}\norm{e}^2dt\le e(0)^{\top}Pe(0)+\gamma^2\Bigl(\int_0^{t_{\mathrm{end}}}\norm{w}^2dt+\int_0^{t_{\mathrm{end}}}\norm{\varepsilon}^2dt\Bigr).
+\end{equation}
+\end{lemma}
+\begin{IEEEproof}
+Let $\xi=[e^{\top},\,w,\,\varepsilon^{\top},\,\Delta\varphi]^{\top}$. From \eqref{eq:app_Vdot} and \eqref{eq:sector},
+\begin{multline}
+\dot V+\norm{e}^2-\gamma^2\norm{w}^2-\gamma^2\norm{\varepsilon}^2\\
+\le\dot V+\norm{e}^2-\gamma^2\norm{w}^2-\gamma^2\norm{\varepsilon}^2+\tau_r\bigl(\ell^2e^{\top}E^{\top}Ee-\Delta\varphi^2\bigr)=\xi^{\top}\MrobN\,\xi\le0.
+\end{multline}
+The equality holds because the cross terms of $\dot V$ in \eqref{eq:app_Vdot} are the off-diagonal entries of $\MrobN$: $-2e^{\top}RD_ww$ gives the block $-RD_w$, $-2e^{\top}P\varepsilon$ gives $-P$, and $2e^{\top}PH\Delta\varphi$ gives $PH$. Integrating over $[0,t_{\mathrm{end}}]$ and using $V(t_{\mathrm{end}})\ge0$ gives the claim.
+\end{IEEEproof}
+
+\begin{remark}[Reduced form and sign convention]
+Since the diagonal blocks $-\gamma^2I_{p_w}$, $-\gamma^2I_n$ and $-\tau_r$ are negative definite, the Schur complement shows that $\MrobN\preceq0$ is equivalent to
+\begin{multline}
+\Psi+I+\tau_r\ell^2E^{\top}E\\
++\gamma^{-2}\bigl(RD_wD_w^{\top}R^{\top}+P^2\bigr)+\tau_r^{-1}PHH^{\top}P\preceq0,
+\end{multline}
+and likewise $\MdecN\preceq0$ is equivalent to $\Psi+2\sigma P+\tau_d\ell^2E^{\top}E+\tau_d^{-1}PHH^{\top}P\preceq0$. The implementation uses $+P$ in the third block of the first row. This matrix is obtained from \eqref{eq:app_Mrob} by the congruence $\mathrm{diag}(I_2,1,-I_2,1)$, which only changes the sign of $\varepsilon$, so both have the same eigenvalues.
+\end{remark}
+
+\subsection{Explicit matrices for $n=2$}
+Let $P=\begin{bmatrix}p_1&p_2\\p_2&p_3\end{bmatrix}$ and $R=\begin{bmatrix}r_1\\r_2\end{bmatrix}$. Then $PA_0+A_0^{\top}P=\begin{bmatrix}0&p_1-bp_2\\p_1-bp_2&2(p_2-bp_3)\end{bmatrix}$ and $C^{\top}R^{\top}+RC=\begin{bmatrix}2r_1&r_2\\r_2&0\end{bmatrix}$, so
+\begin{equation}
+\Psi=\begin{bmatrix}-2r_1 & p_1-bp_2-r_2\\ p_1-bp_2-r_2 & 2(p_2-bp_3)\end{bmatrix},\qquad PH=\begin{bmatrix}p_2\\p_3\end{bmatrix}.
+\end{equation}
+The decay matrix is
+\begin{equation}
+\MdecN=\begin{bmatrix}
+-2r_1+2\sigma p_1+\tau_d\ell^2 & p_1-bp_2-r_2+2\sigma p_2 & p_2\\
+\ast & 2(p_2-bp_3)+2\sigma p_3 & p_3\\
+\ast & \ast & -\tau_d
+\end{bmatrix},
+\end{equation}
+and the robust matrix, with the order $(e_1,e_2,w,\varepsilon_1,\varepsilon_2,\Delta\varphi)$, is
+\begin{equation}
+\MrobN=\begin{bmatrix}
+-2r_1+1+\tau_r\ell^2 & p_1-bp_2-r_2 & -r_1 & -p_1 & -p_2 & p_2\\
+\ast & 2(p_2-bp_3)+1 & -r_2 & -p_2 & -p_3 & p_3\\
+\ast & \ast & -\gamma^2 & 0 & 0 & 0\\
+\ast & \ast & 0 & -\gamma^2 & 0 & 0\\
+\ast & \ast & 0 & 0 & -\gamma^2 & 0\\
+\ast & \ast & 0 & 0 & 0 & -\tau_r
+\end{bmatrix},
+\end{equation}
+where $\ast$ denotes the symmetric entry. The $(2,2)$ entry of $\Psi$ does not contain $R$, because $C=[1\ 0]$ lets the gain act only on the first coordinate. The weight $\tau\ell^2E^{\top}E$ enters only the $(1,1)$ entry, which the gain can lower through $-2r_1$. A weight $\tau\ell^2I$ would also add $\tau\ell^2$ to the $(2,2)$ entry, which only $P$ can compensate. This is why the structured term is less conservative.
+
+\subsection{SDP for the bound}
+All entries of \eqref{eq:app_Mdec} and \eqref{eq:app_Mrob} are affine in $(P,R,\gamma^2,\tau_r,\tau_d)$. The bound is therefore computed by the SDP
+\begin{equation}
+\gamma^{\star2}=\min_{P,R,\gamma^2,\tau_r,\tau_d}\gamma^2\quad\text{s.t.}\quad\MrobN\preceq0,\ \MdecN\preceq0,\ P\succeq p_{\mathrm{floor}}I,\ \tau_r,\tau_d>0,
+\end{equation}
+solved with CVXPY~\cite{diamond2016,agrawal2018} and Clarabel~\cite{goulart2024} for $\sigma=2$ and $\ell=g$. The scale $p_{\mathrm{floor}}=\lambda_{\min}(P_0)=0.0396$ comes from the pole-placement anchor: $L_0=[12.5,\,35.75]^{\top}$ places the eigenvalues of $A_0-L_0C$ at $-6$ and $-7$, and $P_0$ solves $(A_0-L_0C)^{\top}P_0+P_0(A_0-L_0C)=-I$. The solution is
+\begin{equation}
+\gamma^{\star}=4.499,\quad\tau_r=0.109,\quad\tau_d=0.254,\quad L^{\star}=[60.9,\,158.5]^{\top},\quad\mathrm{eig}(P)=[0.0396,\,3.128].
+\end{equation}
+The warm start $(P_0,R_0=P_0L_0)$ is not certified: the largest eigenvalues of $\MrobN$ and $\MdecN$ are $+10.58$ and $+28.37$. At the optimum both matrices have a largest eigenvalue of zero up to solver accuracy ($10^{-8}$), so $L^{\star}$ lies on the boundary of the feasible set.
+
+Three ways of bounding the nonlinearity were compared with the same SDP (Table~\ref{tab:app_forms}). The classical Lipschitz condition $\norm{\Delta f}\le\ell\norm{e}$ for $\Delta f\in\R^2$, with weight $\tau\ell^2I$ and input matrix $I$, is infeasible for every $\ell$ from $1$ to $9.81$. Keeping the direction $H$ but using the weight $\tau\ell^2I$ is feasible, with a bound that is about five times larger at $\ell=g$. The structured form gives the smallest bound.
+
+\begin{table}[t]
+\centering
+\caption{Pendulum, optimal bound $\gamma^{\star}$ of the SDP ($\sigma=2$, $p_{\mathrm{floor}}=0.0396$) for three bounds of the nonlinearity.}
+\label{tab:app_forms}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\hline
+$\ell$ & $\Delta f\in\R^2$, weight $\ell^2I$ & direction $H$, weight $\ell^2I$ & structured (used)\\
+\hline
+1    & infeasible & 3.19  & 2.10\\
+3    & infeasible & 6.57  & 2.69\\
+9.81 & infeasible & 23.66 & 4.50\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Training and check of the deployed gain}
+The loss is \eqref{eq:Ltotal} with $\Lrob$ and $\Ldec$ built from \eqref{eq:app_Mrob} and \eqref{eq:app_Mdec}, with the known term $g\sin\hat{x}_1$ in $\Lres$, with $w_{\mathrm{data}}=0$, and with $\tau_r=e^{s_r}$, $\tau_d=e^{s_d}$ for trainable scalars $s_r,s_d$. The robust penalty uses $\gamma=\kappa\gamma^{\star}$ with $\kappa\in\{1.15,1.3\}$. For $\kappa=1$ the SDP optimum leaves no room for the margin $\delta=0.1$ of the hinge, and the robust margin stayed at $+0.04$. The certified noise bound of a trained gain is therefore $\kappa\gamma^{\star}$ and not $\gamma^{\star}$.
+
+The deployed gain is the grid average $\bar{L}$ of $L_\theta(t,0)$, and the certificates are checked exactly at $(P,\,P\bar{L},\,\tau_r,\,\tau_d)$ with the learned values (Table~\ref{tab:app_deploy}).
+
+\begin{table}[t]
+\centering
+\caption{Pendulum, deployed gains and exact certificate margins (largest eigenvalue, negative means certified).}
+\label{tab:app_deploy}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccc}
+\hline
+$\kappa$ & seed & $\bar{L}$ & $\mathrm{eig}(P)$ & $\tau_r$ / $\tau_d$ & $\MrobN$ & $\MdecN$\\
+\hline
+1.15 & 0 & $[24.6,\,60.4]$ & $[0.107,\,4.34]$ & $0.134$ / $0.379$ & $-0.0086$ & $-0.0958$\\
+1.15 & 1 & $[25.9,\,63.2]$ & $[0.105,\,4.26]$ & $0.138$ / $0.378$ & $-0.0118$ & $-0.0954$\\
+1.3  & 0 & $[22.1,\,52.3]$ & $[0.149,\,5.18]$ & $0.196$ / $0.454$ & $-0.0529$ & $-0.0984$\\
+1.3  & 1 & $[22.4,\,53.3]$ & $[0.147,\,5.16]$ & $0.197$ / $0.457$ & $-0.0545$ & $-0.0985$\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{remark}[What is guaranteed]
+For a constant gain $\bar{L}$ the observer is the ODE itself, so $\varepsilon\equiv0$. If both matrices are negative semidefinite at $(P,P\bar{L},\tau_r,\tau_d)$, Lemmas~\ref{lem:decay_nl} and~\ref{lem:rob_nl} give, for every initial guess $\hat{x}_0$ and every angle,
+\begin{equation}
+\norm{e(t)}\le\sqrt{\tfrac{\lambda_{\max}(P)}{\lambda_{\min}(P)}}\,e^{-\sigma t}\norm{e(0)}\ \ (w\equiv0),\qquad \int_0^{t_{\mathrm{end}}}\norm{e}^2dt\le e(0)^{\top}Pe(0)+\gamma^2\int_0^{t_{\mathrm{end}}}\norm{w}^2dt.
+\end{equation}
+The guarantee concerns the estimation error only, and not the stability of the plant, which is provided by the feedback $u$. The bound covers finite-energy measurement noise on a finite horizon. The sector bound $\ell=g$ is global and therefore conservative for trajectories that stay near the upright position.
+\end{remark}
+
+\subsection{Numerical check}
+The derivation was checked numerically (\texttt{pendulum/verify\_pendulum\_math.py}). At the SDP optimum, the largest eigenvalues of the $6\times6$ and $3\times3$ matrices and of their Schur-reduced forms agree to $10^{-8}$. With $L^{\star}$, plant and observer were integrated jointly with RK4. In 100 noise-free runs, $V(t)\le e^{-2\sigma t}V(0)$ held at every time step. In 100 noisy runs ($w$ piecewise constant, standard deviation $0.02$), the largest value of $\int\norm{e}^2dt\,/\,\bigl(e_0^{\top}Pe_0+\gamma^{\star2}\int\norm{w}^2dt\bigr)$ was $0.46$, which is below the required value of $1$.

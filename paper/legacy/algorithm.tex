@@ -1,0 +1,35 @@
+\subsection{Algorithm}
+\label{sec:algorithm}
+Algorithm~\ref{alg:pinn} summarises the procedure. The offline design (lines 1--4) uses the plant model only. Training (lines 5--13) uses the recorded data $(t_i,u_i,y_i)$ and never the true state. The last phase (lines 14--19) verifies and deploys a single constant gain.
+
+\begin{algorithm}[t]
+\caption{Training, verification and deployment of the physics-informed neural observer}
+\label{alg:pinn}
+\begin{algorithmic}[1]
+\Require $A,B,C,D_w$; data $\{(t_i,u_i,y_i)\}_{i=1}^{N_c}$ and $\{(t_j,y_j)\}_{j=1}^{N_d}$ on $[0,t_{\mathrm{end}}]$ with initial guess $\hat{x}_0$ (one per recorded trajectory); decay rate $\sigma$; margin $\delta$; weights $w_{\mathrm{rob}},w_{\mathrm{dec}},w_{\mathrm{res}},w_{\mathrm{data}}$; iteration numbers $N_{\mathrm{ep}},N_{\mathrm{lbfgs}}$
+\Ensure Deployed gain $\bar{L}$, Lyapunov matrix $P$, certificate margins $\lambda_{\mathrm{rob}},\lambda_{\mathrm{dec}}$
+\Statex \textbf{Offline design (model only)}
+\State Check that $(A,C)$ is observable (Assumption~\ref{as:obs}).
+\State Place the poles of $A-L_0C$ to obtain $L_0$, with $\sigma<\min_j|\mathrm{Re}\,\lambda_j(A-L_0C)|$.
+\State Solve $(A-L_0C+\sigma I)^{\top}P_0+P_0(A-L_0C+\sigma I)=-I$ for $P_0$, and set $R_0=P_0L_0$.
+\State Solve the SDP \eqref{eq:sdp} for $\gamma^{\star}$; set $\gamma=\gamma^{\star}$.
+\Statex \textbf{Training (data only, no state labels)}
+\State Initialise NN1 randomly, NN2 with a zero last layer, and $\hat{P}\leftarrow\mathrm{chol}(P_0-\epsilon_P I)$.
+\For{$k=1,\dots,N_{\mathrm{ep}}$ \textbf{(Adam)}}
+\State $\hat{x}_i\leftarrow\mathcal{N}_x(t_i,\hat{x}_0)$; obtain $\dot{\hat{x}}_i$ by automatic differentiation; $r_i\leftarrow y_i-C\hat{x}_i$.
+\State $R_i\leftarrow R(t_i,r_i)$; $P\leftarrow\hat{P}\hat{P}^{\top}+\epsilon_P I$; $L_i\leftarrow P^{-1}R_i$.
+\State Evaluate $\Lres$ \eqref{eq:Lres}, $\Ldata$ \eqref{eq:Ldat}, $\Lrob$ \eqref{eq:Lrob} with $\gamma=\gamma^{\star}$, and $\Ldec$ \eqref{eq:Ldec}.
+\State $\mathcal{L}\leftarrow w_{\mathrm{rob}}\Lrob+w_{\mathrm{dec}}\Ldec+w_{\mathrm{res}}\Lres+w_{\mathrm{data}}\Ldata$ \eqref{eq:Ltotal}.
+\State Update $(\theta_x,\theta_R)$ with learning rate $\alpha_\theta$ and $\hat{P}$ with learning rate $\alpha_P$.
+\EndFor
+\State Run $N_{\mathrm{lbfgs}}$ iterations of L-BFGS on all parameters with the same loss.
+\Statex \textbf{Verification and deployment}
+\State $\bar{L}\leftarrow\frac{1}{N_g}\sum_{k=1}^{N_g}L(t_k,0)$ on a uniform grid $\{t_k\}\subset[0,t_{\mathrm{end}}]$; $\bar{R}\leftarrow P\bar{L}$.
+\State $\lambda_{\mathrm{rob}}\leftarrow\lambda_{\max}\bigl(\Mrob(P,\bar{R},\gamma^{\star})\bigr)$; $\lambda_{\mathrm{dec}}\leftarrow\lambda_{\max}\bigl(\Mdec(P,\bar{R},\sigma)\bigr)$.
+\If{$\lambda_{\mathrm{rob}}\le0$ \textbf{and} $\lambda_{\mathrm{dec}}\le0$}
+\State Deploy the observer \eqref{eq:luenberger} with the gain $\bar{L}$; the guarantees of Lemmas~\ref{lem:decay} and~\ref{lem:rob} hold with $\varepsilon\equiv0$.
+\Else
+\State Reject the result and retrain (more iterations or different weights).
+\EndIf
+\end{algorithmic}
+\end{algorithm}

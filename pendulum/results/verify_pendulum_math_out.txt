@@ -1,0 +1,12 @@
+[System5] pendulum: gamma*=14.8907 tau*=1.083 lambda_min(P*)=1.000 gamma_L2=7.4454  L*=[16.7  39.99]  (L0=[12.5  35.75])
+[System5] warm start (P0,L0): lambda_max(M) = +211.623
+(1) SDP optimum: gamma* = 14.8907, tau* = 1.0832, L* = [16.7  39.99], eig P = [ 1.     24.9145], gamma_L2 = 7.4454
+    6x6 largest eig -8.60e-10; reduced 2x2 largest eig -2.95e-09
+    open loop: eig of A0 + H g E = [ 2.892+0.j -3.392+0.j];  warm start (P0, L0 = [12.5  35.75]): lambda_max(M) +212.323
+(2) gain bound, 100 noisy runs with L*, eps = 0: max of  int|e|^2 / ((V(0) + gamma*^2 int|w|^2)/(2 sigma lambda_min(P))) = 0.415   (must be <= 1)
+(3) decay, 100 noise-free runs with L*: max over runs and time of V(t) - exp(-2 sigma t) V(0) = -1.31e-19 (must be <= 0): True
+(4) deployed gains of the saved networks
+    gf1.15 seed 0: L-bar = [11.54 27.75], eig P = [ 1.    29.024], tau = 1.083, gamma = 1.15*gamma* = 17.124; margin lambda_max(M) = -0.0993, gamma_L2 = 8.562
+    gf1.15 seed 1: L-bar = [11.51 27.84], eig P = [ 1.    28.666], tau = 1.083, gamma = 1.15*gamma* = 17.124; margin lambda_max(M) = -0.0995, gamma_L2 = 8.562
+    gf1.3 seed 0: L-bar = [10.4  24.94], eig P = [ 1.    29.944], tau = 1.083, gamma = 1.3*gamma* = 19.358; margin lambda_max(M) = -0.0994, gamma_L2 = 9.679
+    gf1.3 seed 1: L-bar = [10.19 25.52], eig P = [ 1.    27.305], tau = 1.083, gamma = 1.3*gamma* = 19.358; margin lambda_max(M) = -0.0997, gamma_L2 = 9.679

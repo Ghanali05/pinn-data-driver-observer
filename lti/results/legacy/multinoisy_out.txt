@@ -1,0 +1,20 @@
+[System3] computed GAMMA = 2.3487  (SDP-optimal at P0's own scale, floor=0.1700)
+[System3] SDP's own optimal L* = [7.3684 8.3115]  (compare classical L0 = [6.5  7.75])
+[System3] warm-start (P0,L0) worst eig: robustness=+5.5368  decay=-1.0000  (P0,L0 is a warm start, not the SDP's own optimum -- training is expected to move P,R toward something at least as good)
+[  500/6000] tot=  25.3702 res= 11.8468 mr=+0.1137 md=+0.0438
+[ 1000/6000] tot=  10.1816 res=  6.6606 mr=-0.0073 md=-0.0066
+[ 1500/6000] tot=   4.3136 res=  3.3584 mr=-0.0537 md=-0.0497
+[ 2000/6000] tot=   2.2976 res=  1.9309 mr=-0.0714 md=-0.0689
+[ 2500/6000] tot=   1.3510 res=  1.2012 mr=-0.0820 md=-0.0801
+[ 3000/6000] tot=   1.0669 res=  0.9683 mr=-0.0855 md=-0.0839
+[ 3500/6000] tot=   0.8512 res=  0.7853 mr=-0.0882 md=-0.0869
+[ 4000/6000] tot=   0.7488 res=  0.6963 mr=-0.0895 md=-0.0883
+[ 4500/6000] tot=   0.7035 res=  0.6555 mr=-0.0900 md=-0.0888
+[ 5000/6000] tot=   0.6772 res=  0.6315 mr=-0.0902 md=-0.0891
+[ 5500/6000] tot=   0.6615 res=  0.6172 mr=-0.0903 md=-0.0892
+[ 6000/6000] tot=   0.6521 res=  0.6087 mr=-0.0904 md=-0.0894
+time 140s
+worst margins: robust -0.0906  decay -0.0896
+mean RMSE x1 0.0123  x2 0.0749   L mean [10.02 12.35]  L std [0.0003 0.0004]
+max |weight difference| to net_nc400_0.pt (the network used in the tables): 0.00e+00
+saved training_Model4_MultiNoisy_V1.png

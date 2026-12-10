@@ -1,0 +1,1 @@
+{"seed": 0, "mode": "random", "EP": 6000, "rmse_x_train": [0.0226, 0.1397], "rmse_x_test": [0.0238, 0.15], "rmse_y_vs_noisy_train": 0.05496014203045465, "rmse_y_vs_noisy_test": 0.05276626660887735, "eps_res": 0.37066348379441516, "worst_lmax_M": -0.09914940716898758}

@@ -1,0 +1,6 @@
+TAG=nc400 NC=400 timeout 2400 python3 multi_exp.py 1 0 6000 500 >> multi3_log.txt 2>&1
+TAG=hx64 HX=64 timeout 2400 python3 multi_exp.py 1 0 6000 500 >> multi3_log.txt 2>&1
+TAG=ep12k timeout 2400 python3 multi_exp.py 1 0 12000 500 >> multi3_log.txt 2>&1
+TAG=nc400 NC=400 timeout 2400 python3 multi_exp.py 1 1 6000 500 >> multi3_log.txt 2>&1
+TAG=hx64 HX=64 timeout 2400 python3 multi_exp.py 1 1 6000 500 >> multi3_log.txt 2>&1
+TAG=ep12k timeout 2400 python3 multi_exp.py 1 1 12000 500 >> multi3_log.txt 2>&1

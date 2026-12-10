@@ -1,0 +1,4 @@
+[System4] SDP: gamma* = 7.2258, gamma_train = 7.9484, lambda_min(P*) = 1.0000, gamma_L2 = gamma/sqrt(2 sigma lambda_min(P)) = 3.6129
+[System4] SDP gain L* = [ 7.2446 11.2543]  (classical pole-placement L0 = [6.5  7.75])
+[System4] warm start (P0, L0) worst eigenvalue of M: +90.0015
+{"seed": 0, "mode": "random", "EP": 6000, "rmse_x_train": [0.0226, 0.1397], "rmse_x_test": [0.0238, 0.15], "rmse_y_vs_noisy_train": 0.05496014203045465, "rmse_y_vs_noisy_test": 0.05276626660887735, "eps_res": 0.37066348379441516, "worst_lmax_M": -0.09914940716898758}

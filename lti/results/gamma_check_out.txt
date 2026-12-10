@@ -1,0 +1,30 @@
+[System4] SDP: gamma* = 7.2258, gamma_train = 7.9484, lambda_min(P*) = 1.0000, gamma_L2 = gamma/sqrt(2 sigma lambda_min(P)) = 3.6129
+[System4] SDP gain L* = [ 7.2446 11.2543]  (classical pole-placement L0 = [6.5  7.75])
+[System4] warm start (P0, L0) worst eigenvalue of M: +90.0015
+gamma* (SDP) = 7.2258   gamma used in training = 7.9484
+
+classical L0               L=[6.5, 7.75]  lambda_max(M)=+94.338  certified gain gamma_L2=3.613
+   exact Hinf  w->e: 1.552 (peak at 2.96 rad/s)   [w,eps]->e: 1.627
+   time domain e0=0:  noise 0.05 mean ratio 0.284, max 0.331;  worst-case sine 1.552
+   bound  int|e|^2 / ((V(0)+g^2 int|w|^2)/(2 sigma lambda_min(P))):  max over 200 runs = 0.173  (must be <=1)
+
+classical L*               L=[7.245, 11.254]  lambda_max(M)=-0.000  certified gain gamma_L2=3.613
+   exact Hinf  w->e: 1.817 (peak at 3.60 rad/s)   [w,eps]->e: 1.882
+   time domain e0=0:  noise 0.05 mean ratio 0.349, max 0.413;  worst-case sine 1.816
+   bound  int|e|^2 / ((V(0)+g^2 int|w|^2)/(2 sigma lambda_min(P))):  max over 200 runs = 0.483  (must be <=1)
+
+PINN const L (seed 0)      L=[5.199, 6.483]  lambda_max(M)=-0.099  certified gain gamma_L2=3.974
+   exact Hinf  w->e: 1.583 (peak at 2.76 rad/s)   [w,eps]->e: 1.678
+   time domain e0=0:  noise 0.05 mean ratio 0.262, max 0.321;  worst-case sine 1.582
+   bound  int|e|^2 / ((V(0)+g^2 int|w|^2)/(2 sigma lambda_min(P))):  max over 200 runs = 0.517  (must be <=1)
+
+PINN const L (seed 1)      L=[5.26, 6.451]  lambda_max(M)=-0.100  certified gain gamma_L2=3.974
+   exact Hinf  w->e: 1.570 (peak at 2.75 rad/s)   [w,eps]->e: 1.664
+   time domain e0=0:  noise 0.05 mean ratio 0.260, max 0.319;  worst-case sine 1.569
+   bound  int|e|^2 / ((V(0)+g^2 int|w|^2)/(2 sigma lambda_min(P))):  max over 200 runs = 0.463  (must be <=1)
+
+PINN const L (seed 2)      L=[5.198, 6.487]  lambda_max(M)=-0.099  certified gain gamma_L2=3.974
+   exact Hinf  w->e: 1.584 (peak at 2.76 rad/s)   [w,eps]->e: 1.679
+   time domain e0=0:  noise 0.05 mean ratio 0.261, max 0.307;  worst-case sine 1.583
+   bound  int|e|^2 / ((V(0)+g^2 int|w|^2)/(2 sigma lambda_min(P))):  max over 200 runs = 0.471  (must be <=1)
+

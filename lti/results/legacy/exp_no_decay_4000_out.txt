@@ -1,0 +1,4 @@
+[System3] computed GAMMA = 2.3487  (SDP-optimal at P0's own scale, floor=0.1700)
+[System3] SDP's own optimal L* = [7.3684 8.3115]  (compare classical L0 = [6.5  7.75])
+[System3] warm-start (P0,L0) worst eig: robustness=+5.5368  decay=-1.0000  (P0,L0 is a warm start, not the SDP's own optimum -- training is expected to move P,R toward something at least as good)
+{"tag": "no_decay", "seed": 0, "noise": 0.0, "eps_res": 0.09877541591470551, "rmse1": 0.11248589139077801, "rmse2": 0.2334425210950837, "m_rob": -0.09979055416658217, "m_dec": 10.387223747953934, "corr2": 0.834593814026903, "amp2": 0.3398575902148505, "L_mean": [0.7360000014305115, 0.5659999847412109], "L_std": [0.0010000000474974513, 0.000699999975040555], "Pmin": 2.737884044647217, "Pmax": 3.6659626960754395, "sec": 36}

@@ -1,0 +1,13 @@
+[System4] SDP: gamma* = 7.2258, gamma_train = 7.9484, lambda_min(P*) = 1.0000, gamma_L2 = gamma/sqrt(2 sigma lambda_min(P)) = 3.6129
+[System4] SDP gain L* = [ 7.2446 11.2543]  (classical pole-placement L0 = [6.5  7.75])
+[System4] warm start (P0, L0) worst eigenvalue of M: +90.0015
+seed 0: L_const=[5.199 6.483]  P eig=[ 1.    12.724]  lambda_max(M) at (P, P*Lc) = -0.099
+seed 1: L_const=[5.26  6.451]  P eig=[ 1.    12.926]  lambda_max(M) at (P, P*Lc) = -0.100
+seed 2: L_const=[5.198 6.487]  P eig=[ 1.    12.717]  lambda_max(M) at (P, P*Lc) = -0.099
+
+UNSEEN trajectories, sigma=0.05, 3 networks x 20 trajectories  (mean over networks)
+method                  RMSE x1  RMSE x2  |e2| 0-2s    2-8s     >8s
+classical L0             0.0393   0.1458      0.326   0.009   0.008   (rmse2 net-to-net std 0.0000)
+classical L*             0.0374   0.1512      0.313   0.012   0.011   (rmse2 net-to-net std 0.0000)
+PINN const L             0.0431   0.1475      0.326   0.008   0.008   (rmse2 net-to-net std 0.0002)
+PINN online L(t,r)       0.0431   0.1475      0.326   0.008   0.008   (rmse2 net-to-net std 0.0002)

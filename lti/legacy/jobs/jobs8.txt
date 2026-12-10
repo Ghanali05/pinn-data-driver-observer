@@ -1,0 +1,9 @@
+timeout 1200 python3 split_exp.py 0 random 6000 500 >> split_log.txt 2>&1
+timeout 1200 python3 split_exp.py 1 random 6000 500 >> split_log.txt 2>&1
+timeout 1200 python3 split_exp.py 2 random 6000 500 >> split_log.txt 2>&1
+timeout 1200 python3 split_exp.py 0 block 6000 500 >> split_log.txt 2>&1
+timeout 1200 python3 split_exp.py 1 block 6000 500 >> split_log.txt 2>&1
+timeout 1200 python3 split_exp.py 2 block 6000 500 >> split_log.txt 2>&1
+timeout 1200 python3 split_exp.py 0 all 6000 500 >> split_log.txt 2>&1
+timeout 1200 python3 split_exp.py 1 all 6000 500 >> split_log.txt 2>&1
+timeout 1200 python3 split_exp.py 2 all 6000 500 >> split_log.txt 2>&1

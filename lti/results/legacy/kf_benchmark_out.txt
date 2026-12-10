@@ -1,0 +1,10 @@
+tuning set (rng 123), RMSE x2 of the time-varying KF per q: {'1e-04': np.float64(0.0343), '3e-04': np.float64(0.0346), '1e-03': np.float64(0.0353), '3e-03': np.float64(0.0373), '1e-02': np.float64(0.042), '3e-02': np.float64(0.0517), '1e-01': np.float64(0.0701), '3e-01': np.float64(0.1019), '1e+00': np.float64(0.1542), '3e+00': np.float64(0.2369), '1e+01': np.float64(0.3655)} -> q = 1.0e-04
+
+UNSEEN trajectories (rng 999), noise 0.05
+method                              RMSE x1  RMSE x2  |e2| 0-2s    2-8s     >8s
+classical L0                         0.0393   0.1458      0.326   0.009   0.008
+classical L* (SDP)                   0.0374   0.1443      0.329   0.010   0.009
+proposed L-bar [10.0, 12.3]          0.0335   0.1449      0.325   0.012   0.011
+Kalman filter, time-varying          0.0054   0.0474      0.058   0.003   0.002
+Kalman filter, steady-state gain     0.0922   0.1525      0.402   0.027   0.002
+steady-state Kalman gain (discrete, per sample): [0.0114 0.0066]  -> continuous-time equivalent K/dt = [1.14 0.66]

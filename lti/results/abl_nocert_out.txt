@@ -1,0 +1,39 @@
+[System4] SDP: gamma* = 7.2258, gamma_train = 7.9484, lambda_min(P*) = 1.0000, gamma_L2 = gamma/sqrt(2 sigma lambda_min(P)) = 3.6129
+[System4] SDP gain L* = [ 7.2446 11.2543]  (classical pole-placement L0 = [6.5  7.75])
+[System4] warm start (P0, L0) worst eigenvalue of M: +90.0015
+==============================================================
+TRAINING -- TEST 1, one noisy trajectory, merged certificate
+==============================================================
+collocation points 500   parameters 4,583   sigma 2.0   gamma_train 7.9484
+  [  500/6000] tot=   0.46456 res=  0.46456 margin=+93.1099  gamma_L2=3.8255
+  [ 1000/6000] tot=   0.20678 res=  0.20678 margin=+93.9144  gamma_L2=3.8152
+  [ 1500/6000] tot=   0.15833 res=  0.15833 margin=+94.4527  gamma_L2=3.8154
+  [ 2000/6000] tot=   0.14835 res=  0.14835 margin=+94.8262  gamma_L2=3.8160
+  [ 2500/6000] tot=   0.14177 res=  0.14177 margin=+95.1921  gamma_L2=3.8158
+  [ 3000/6000] tot=   0.13429 res=  0.13429 margin=+95.6184  gamma_L2=3.8153
+  [ 3500/6000] tot=   0.12529 res=  0.12529 margin=+96.1272  gamma_L2=3.8146
+  [ 4000/6000] tot=   0.11629 res=  0.11629 margin=+96.7481  gamma_L2=3.8138
+  [ 4500/6000] tot=   0.10003 res=  0.10003 margin=+97.6161  gamma_L2=3.8145
+  [ 5000/6000] tot=   0.06333 res=  0.06333 margin=+98.4374  gamma_L2=3.8139
+  [ 5500/6000] tot=   0.05128 res=  0.05128 margin=+99.0981  gamma_L2=3.8125
+  [ 6000/6000] tot=   0.04394 res=  0.04394 margin=+99.7892  gamma_L2=3.8109
+Adam time: 133.0s
+L-BFGS time: 3.3s
+
+==============================================================
+RESULTS
+==============================================================
+                  before         after
+  res         522.129395      0.000007
+  cert      16246.517578475804128.000000
+  margin       90.029129  15424.009766
+P =
+[[ 2903.5085 -1366.3792]
+ [-1366.3792   645.3603]]
+eig(P) = [1.9219729e+00 3.5469468e+03]
+L mean = [ 0.01175566 -0.00500289]   L std = [0.0006011  0.00125544]
+worst lambda_max(M) over the collocation points = +15424.008860  NOT CERTIFIED
+certified gain gamma/sqrt(2 sigma lambda_min(P)) = 2.8666   (SDP optimum: 3.6129)
+RMSE x1 (measured) = 0.223932   RMSE x2 (hidden) = 0.224602   eps_res = 0.0026
+x_hat(0) = [1.9994032  0.00820661]   (x_hat_0 = [0. 0.])
+saved training_abl_nocert.pdf

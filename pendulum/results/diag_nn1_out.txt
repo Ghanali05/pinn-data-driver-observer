@@ -1,0 +1,5 @@
+[System5] pendulum: gamma*=14.8907 tau*=1.083 lambda_min(P*)=1.000 gamma_L2=7.4454  L*=[16.7  39.99]  (L0=[12.5  35.75])
+[System5] warm start (P0,L0): lambda_max(M) = +211.623
+deployed gain Lbar = [10.4  24.94]
+training trajectory, |e2| windows [0-2, 2-8, >8]:  NN1 curve [np.float64(0.515), np.float64(0.128), np.float64(0.122)]  deployed PINN gain (x_hat0=[y0,0]) [np.float64(0.122), np.float64(0.014), np.float64(0.013)]  EKF [np.float64(0.031), np.float64(0.009), np.float64(0.012)]
+NN1 x_hat(0) = [0.729 0.424]  true x(0) = [ 0.8 -0.5]  (x_hat0 identifier was [0,0])

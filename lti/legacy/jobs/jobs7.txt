@@ -1,0 +1,3 @@
+TAG=nc400 NC=400 timeout 2400 python3 multi_exp.py 1 0 6000 500 >> multi5_log.txt 2>&1
+TAG=nc400 NC=400 timeout 2400 python3 multi_exp.py 1 1 6000 500 >> multi5_log.txt 2>&1
+TAG=nc400 NC=400 timeout 2400 python3 multi_exp.py 1 2 6000 500 >> multi5_log.txt 2>&1

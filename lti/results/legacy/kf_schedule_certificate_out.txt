@@ -1,0 +1,12 @@
+q = 0.0001: L(0) = [99.3  0. ], L(1 s) = [3.23 3.33], L(5 s) = [1.14 0.66], L(20 s) = [1.14 0.66]
+   sigma = 2.0: smallest gamma with a common P = infeasible
+   sigma = 1.0: smallest gamma with a common P = infeasible
+   sigma = 0.5: smallest gamma with a common P = infeasible
+   sigma = 0.0: smallest gamma with a common P = infeasible
+q = 0.01: L(0) = [99.3  0. ], L(1 s) = [ 5.55 15.72], L(5 s) = [ 5.53 15.73], L(20 s) = [ 5.53 15.73]
+   sigma = 2.0: smallest gamma with a common P = infeasible
+   sigma = 1.0: smallest gamma with a common P = infeasible
+   sigma = 0.5: smallest gamma with a common P = infeasible
+/tmp/repo/pinn-observer/lti/kf_schedule_certificate.py:23: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  try: pr.solve(solver=cp.CLARABEL)
+   sigma = 0.0: smallest gamma with a common P = infeasible
